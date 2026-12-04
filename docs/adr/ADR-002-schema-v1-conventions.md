@@ -37,4 +37,4 @@ On D1 every per-user table also has `user_id` and is keyed by `(user_id, id)`, b
 
 A removed album returns by itself only if it is saved in Spotify **again after** the removal (its Spotify `added_at` is newer). Mixtapes have no saved-at time, so a removed mixtape stays removed until the user restores it.
 
-Removing in True Library **does not** unsave the album in Spotify. Whether to offer that too is open.
+Removing in True Library **does not** unsave the album in Spotify (decided by Boris, 2026-12-04: True Library only).
