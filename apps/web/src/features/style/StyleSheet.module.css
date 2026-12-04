@@ -1,0 +1,142 @@
+/* Style sheet (UX spec §11), ported from prototypes/v2 (.wp-tiles, .seg, .toggle). */
+.group {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.h4 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.group + .group,
+.group + .h4 {
+  margin-top: 18px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.tile {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  text-align: left;
+  background: var(--tl-paper);
+  padding: 0;
+}
+.tile[aria-pressed="true"] {
+  border-color: var(--tl-accent);
+}
+.swatch {
+  height: 54px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.floor {
+  height: 14px;
+}
+.name {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 8px 6px;
+  color: var(--tl-ink);
+}
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.seg button {
+  border: 1.5px solid var(--tl-line);
+  border-radius: 12px;
+  padding: 10px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--tl-card);
+  color: var(--tl-ink);
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.seg button[aria-pressed="true"] {
+  border-color: var(--tl-ink);
+  background: var(--tl-paper);
+}
+.seg button:disabled {
+  color: var(--tl-ink-3);
+  cursor: not-allowed;
+}
+.seg button small {
+  display: block;
+  font-size: 11px;
+  color: var(--tl-ink-3);
+  font-weight: 400;
+}
+.chip {
+  width: 28px;
+  height: 8px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.toggle {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tl-ink-2);
+  min-height: 44px;
+}
+.sw {
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--tl-line);
+  position: relative;
+  transition: background 0.2s;
+  flex: none;
+}
+.sw::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.2s;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.toggle[aria-checked="true"] .sw {
+  background: var(--tl-ink);
+}
+.toggle[aria-checked="true"] .sw::after {
+  left: 18px;
+}
+.hint {
+  font-size: 13px;
+  margin-top: 2px;
+}
+.tile:focus-visible,
+.seg button:focus-visible,
+.toggle:focus-visible {
+  outline: 2px solid var(--tl-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw,
+  .sw::after {
+    transition: none;
+  }
+}
