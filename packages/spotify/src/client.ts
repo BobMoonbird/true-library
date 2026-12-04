@@ -50,9 +50,22 @@ export class SpotifyClient {
   }
 
   async albumTrackUris(albumId: string): Promise<string[]> {
-    const out: string[] = []
+    return (await this.albumTracks(albumId)).map((t) => t.uri)
+  }
+
+  /** Every track of an album, in order (for the track list and the side B pause). */
+  async albumTracks(albumId: string): Promise<SimplifiedTrack[]> {
+    const out: SimplifiedTrack[] = []
     for await (const p of this.pages<SimplifiedTrack>(`/albums/${albumId}/tracks`, { limit: 50 }))
-      out.push(...p.items.map((t) => t.uri))
+      out.push(...p.items)
+    return out
+  }
+
+  /** Tracks of a playlist the user owns or collaborates on. Others return 403 (Feb 2026). */
+  async playlistTracks(playlistId: string): Promise<SimplifiedTrack[]> {
+    const out: SimplifiedTrack[] = []
+    for await (const p of this.pages<PlaylistItem>(`/playlists/${playlistId}/items`, { limit: 50 }))
+      for (const i of p.items) if (i.item?.type === 'track') out.push(i.item)
     return out
   }
 
@@ -75,6 +88,11 @@ export class SpotifyClient {
 
   play(target: PlayTarget, deviceId?: string): Promise<void> {
     return this.player('PUT', '/me/player/play', { body: target, query: { device_id: deviceId } })
+  }
+
+  /** Resume where playback paused (play with no body). */
+  resume(deviceId?: string): Promise<void> {
+    return this.player('PUT', '/me/player/play', { query: { device_id: deviceId } })
   }
 
   pause(deviceId?: string): Promise<void> {

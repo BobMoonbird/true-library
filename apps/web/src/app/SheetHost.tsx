@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../data/db-instance'
+import { NoDeviceSheet } from '../features/play/NoDeviceSheet'
 import { type SheetState, useUi } from '../state/ui'
 import { Sheet } from '../ui/Sheet'
 
@@ -41,7 +42,7 @@ function SheetFor({ sheet, onClose }: { sheet: SheetState; onClose: () => void }
         <Placeholder title="Give it a place" onClose={onClose} note="The Place sheet arrives in step 8." />
       )
     case 'no-device':
-      return <Placeholder title="Spotify isn’t awake" onClose={onClose} note="Arrives in step 9." />
+      return <NoDeviceSheet />
   }
 }
 

@@ -14,6 +14,75 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.nowText {
+  min-width: 0;
+}
+.cover {
+  width: 48px;
+  flex: none;
+  box-shadow: none;
+}
+.mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.prog {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+  font-family: var(--tl-font-mono);
+  font-size: 11px;
+  color: #b9ae9f;
+}
+.bar {
+  flex: 1;
+  height: 3px;
+  background: #3a332c;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.fill,
+.mprog i {
+  display: block;
+  height: 100%;
+  background: var(--tl-accent);
+}
+.next {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.next b {
+  color: var(--tl-paper);
+  font-weight: 600;
+}
+.dev {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid #3a332c;
+  border-radius: var(--tl-radius-pill);
+  color: var(--tl-paper);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dev i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tl-ok);
+}
+.dev.off i {
+  background: #6b6156;
 }
 .disc {
   width: 48px;
@@ -50,6 +119,9 @@
   place-items: center;
   color: #d8cfc2;
 }
+.ctrls button:disabled {
+  opacity: 0.4;
+}
 .ctrls .pp {
   width: 42px;
   height: 42px;
@@ -58,12 +130,20 @@
 }
 .right {
   display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
   justify-content: flex-end;
   font-size: 12px;
   color: #b9ae9f;
 }
 .mini {
   display: none;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 @media (max-width: 899px) {
   .pbar {
@@ -80,12 +160,45 @@
     border-radius: var(--tl-radius-sheet);
     z-index: 20;
   }
-  .mini .disc {
+  .mini {
+    position: relative;
+  }
+  .mini .disc,
+  .mini .cover {
     width: 42px;
     height: 42px;
+  }
+  .mini.on .disc {
+    animation: spin 2s linear infinite;
   }
   .mini .m {
     flex: 1;
     min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .mini button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #f4eee3;
+    flex: none;
+  }
+  .mprog {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 0;
+    height: 2px;
+    background: #3a332c;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini.on .disc {
+    animation: none;
   }
 }

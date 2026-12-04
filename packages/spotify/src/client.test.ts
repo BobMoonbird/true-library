@@ -130,6 +130,31 @@ describe('RemoteSpotifyPlayer', () => {
     expect(queued).toEqual(['spotify:track:5'])
   })
 
+  test('playFrom starts a record at a track; resume sends no body', async () => {
+    const bodies: unknown[] = []
+    server.use(
+      http.put(`${API}/me/player/play`, async ({ request }) => {
+        const text = await request.text()
+        bodies.push(text ? JSON.parse(text) : null)
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    const p = new RemoteSpotifyPlayer(client())
+    await p.playFrom('spotify:album:a1', 'spotify:track:3')
+    await p.resume()
+    expect(bodies).toEqual([{ context_uri: 'spotify:album:a1', offset: { uri: 'spotify:track:3' } }, null])
+  })
+
+  test('albumTracks keeps names and lengths, across pages', async () => {
+    server.use(paged('/albums/a1/tracks', [track('1'), track('2'), track('3')], 2))
+    const tracks = await client().albumTracks('a1')
+    expect(tracks.map((t) => [t.uri, t.name, t.duration_ms])).toEqual([
+      ['spotify:track:1', '1', 1000],
+      ['spotify:track:2', '2', 1000],
+      ['spotify:track:3', '3', 1000],
+    ])
+  })
+
   test('state$ polls only while subscribed and maps playback state', async () => {
     let calls = 0
     server.use(
@@ -147,7 +172,11 @@ describe('RemoteSpotifyPlayer', () => {
           is_playing: true,
           progress_ms: 10,
           context: { uri: 'spotify:album:a1', type: 'album' },
-          item: track('1'),
+          item: {
+            ...track('1'),
+            artists: [{ name: 'Joni' }, { name: 'Friend' }],
+            album: { uri: 'spotify:album:a1' },
+          },
         })
       }),
     )
@@ -163,6 +192,8 @@ describe('RemoteSpotifyPlayer', () => {
       is_playing: true,
       track_uri: 'spotify:track:1',
       context_uri: 'spotify:album:a1',
+      album_uri: 'spotify:album:a1',
+      artist_name: 'Joni, Friend',
       device_name: 'Phone',
     })
     expect(calls).toBe(1)
