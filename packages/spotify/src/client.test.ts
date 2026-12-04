@@ -57,6 +57,40 @@ describe('SpotifyClient', () => {
     expect(await client().playlistTrackUris('p1')).toEqual(['spotify:track:t1', 'spotify:track:t2'])
   })
 
+  test('search asks for albums and playlists, caps the page at 10 and drops null playlists', async () => {
+    let seen: URL | null = null
+    server.use(
+      http.get(`${API}/search`, ({ request }) => {
+        seen = new URL(request.url)
+        return HttpResponse.json({
+          albums: { items: [{ id: 'a1' }], total: 1, limit: 10, offset: 0, next: null },
+          playlists: { items: [null, { id: 'p1' }], total: 2, limit: 10, offset: 0, next: null },
+        })
+      }),
+    )
+    const res = await client().search('blue', { limit: 50, offset: 10 })
+    const u = seen as unknown as URL
+    expect(u.searchParams.get('q')).toBe('blue')
+    expect(u.searchParams.get('type')).toBe('album,playlist')
+    expect(u.searchParams.get('limit')).toBe('10')
+    expect(u.searchParams.get('offset')).toBe('10')
+    expect(res.albums?.items.map((a) => a.id)).toEqual(['a1'])
+    expect(res.playlists?.items.map((p) => p.id)).toEqual(['p1'])
+  })
+
+  test('saveToLibrary sends URIs to PUT /me/library in batches of 40', async () => {
+    const calls: string[][] = []
+    server.use(
+      http.put(`${API}/me/library`, ({ request }) => {
+        calls.push((new URL(request.url).searchParams.get('uris') ?? '').split(','))
+        return new HttpResponse(null, { status: 200 })
+      }),
+    )
+    await client().saveToLibrary(Array.from({ length: 41 }, (_, i) => `spotify:album:a${i}`))
+    expect(calls.map((c) => c.length)).toEqual([40, 1])
+    expect(calls[1]).toEqual(['spotify:album:a40'])
+  })
+
   test('playbackState is null when nothing is playing (204)', async () => {
     server.use(http.get(`${API}/me/player`, () => new HttpResponse(null, { status: 204 })))
     expect(await client().playbackState()).toBeNull()
