@@ -1,0 +1,87 @@
+/* Drag ghost, gap caret and the floating label (UX spec §6). Global: the engine adds them to <body>. */
+.tl-drag-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 72px;
+  height: 72px;
+  margin: -43px 0 0 -36px;
+  pointer-events: none;
+  z-index: 100;
+  display: none;
+  background: var(--tl-paper-2);
+  color: var(--tl-ink);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 18px 30px -8px rgba(0, 0, 0, 0.55);
+  rotate: -4deg;
+}
+.tl-drag-ghost img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* On touch the ghost sits above the finger. */
+.tl-drag-ghost.touch {
+  margin-top: -97px;
+  opacity: 0.9;
+}
+.tl-drag-caret {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--tl-accent);
+  box-shadow: 0 0 0 3px rgba(226, 87, 43, 0.3);
+  pointer-events: none;
+  z-index: 99;
+  display: none;
+  transition: transform 0.08s ease-out;
+}
+.tl-drag-where {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 101;
+  display: none;
+  pointer-events: none;
+  background: var(--tl-ink);
+  color: var(--tl-paper);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: var(--tl-radius-pill);
+  white-space: nowrap;
+  max-width: calc(100vw - 16px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5);
+}
+.tl-drag-src {
+  opacity: 0.25 !important;
+}
+.tl-drop-over {
+  outline: 2px dashed var(--tl-accent);
+  outline-offset: 2px;
+}
+[data-drop="player"].tl-drop-over {
+  outline-style: solid;
+  box-shadow: 0 0 0 6px rgba(226, 87, 43, 0.25);
+}
+[data-record-id] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+html[data-dragging],
+html[data-dragging] * {
+  cursor: grabbing !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-drag-caret {
+    transition: none;
+  }
+}
