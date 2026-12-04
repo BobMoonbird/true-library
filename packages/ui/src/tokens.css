@@ -1,0 +1,166 @@
+/* Generated from src/tokens.ts by `pnpm --filter @tl/ui gen:css`. Do not edit by hand. */
+
+:root {
+  --tl-accent: #E2572B;
+  --tl-accent-2: #C9461D;
+  --tl-brass: #E3B23C;
+  --tl-paper: #F4EEE3;
+  --tl-paper-2: #EAE2D3;
+  --tl-card: #FBF8F2;
+  --tl-ink: #1E1A16;
+  --tl-ink-2: #5B5248;
+  --tl-ink-3: #8C8276;
+  --tl-line: #DDD3C3;
+  --tl-ok: #2DB35E;
+  --tl-night: #141210;
+  --tl-room-ink: #1E1A16;
+  --tl-wood: #6B4429;
+  --tl-wood-hi: #86593A;
+  --tl-wood-lo: #43291A;
+  --tl-font-sans: 'Bricolage Grotesque', system-ui, sans-serif;
+  --tl-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --tl-font-hand: 'Caveat', cursive;
+  --tl-text-2xs: 9px;
+  --tl-text-xs: 10px;
+  --tl-text-sm: 11px;
+  --tl-text-md: 12.5px;
+  --tl-text-base: 13px;
+  --tl-text-lg: 14px;
+  --tl-text-xl: 15px;
+  --tl-text-2xl: 18px;
+  --tl-text-3xl: 24px;
+  --tl-text-display: 40px;
+  --tl-weight-regular: 400;
+  --tl-weight-medium: 500;
+  --tl-weight-semibold: 600;
+  --tl-weight-bold: 700;
+  --tl-weight-black: 800;
+  --tl-tracking-tight: -0.03em;
+  --tl-tracking-snug: -0.01em;
+  --tl-tracking-wide: 0.06em;
+  --tl-tracking-caps: 0.1em;
+  --tl-space-0: 0;
+  --tl-space-1: 4px;
+  --tl-space-2: 8px;
+  --tl-space-3: 12px;
+  --tl-space-4: 16px;
+  --tl-space-5: 20px;
+  --tl-space-6: 24px;
+  --tl-space-7: 28px;
+  --tl-space-8: 32px;
+  --tl-space-10: 40px;
+  --tl-space-12: 48px;
+  --tl-radius-sleeve: 2px;
+  --tl-radius-sm: 4px;
+  --tl-radius-md: 6px;
+  --tl-radius-lg: 10px;
+  --tl-radius-sheet: 14px;
+  --tl-radius-pill: 999px;
+  --tl-shadow-card: 0 20px 50px -30px rgba(0,0,0,.5);
+  --tl-shadow-lift: 0 8px 14px -6px rgba(0,0,0,.6);
+  --tl-shadow-shelf-inset: inset 0 10px 18px -6px rgba(0,0,0,.55);
+  --tl-shadow-spine-edge: inset -2px 0 0 rgba(0,0,0,.2), inset 1px 0 0 rgba(255,255,255,.18);
+  --tl-shadow-frame: 0 20px 60px rgba(0,0,0,.6);
+  --tl-motion-fast: .18s ease;
+  --tl-motion-pop: .32s cubic-bezier(.2,.8,.2,1);
+  --tl-motion-settle: .45s cubic-bezier(.2,.8,.2,1);
+  --tl-motion-needle: 1.2s cubic-bezier(.4,.1,.2,1);
+  --tl-motion-wall: .4s;
+  --tl-topbar-h: 56px;
+  --tl-dock-h: 76px;
+  --tl-min-w: 1100px;
+  --tl-spine-h: 150px;
+  --tl-face-w: 150px;
+  --tl-face-h: 150px;
+}
+
+[data-wood='oak'] {
+  --tl-wood: #B4834F;
+  --tl-wood-hi: #CB9C68;
+  --tl-wood-lo: #8A5E33;
+}
+
+[data-wood='ash'] {
+  --tl-wood: #D3C09E;
+  --tl-wood-hi: #E5D7BC;
+  --tl-wood-lo: #B29B77;
+}
+
+[data-format='cd'] {
+  --tl-spine-h: 108px;
+  --tl-face-w: 108px;
+  --tl-face-h: 108px;
+}
+
+[data-format='cassette'] {
+  --tl-spine-h: 92px;
+  --tl-face-w: 62px;
+  --tl-face-h: 92px;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --tl-spine-h: 124px;
+    --tl-face-w: 124px;
+    --tl-face-h: 124px;
+  }
+  [data-format='cd'] {
+    --tl-spine-h: 96px;
+    --tl-face-w: 96px;
+    --tl-face-h: 96px;
+  }
+  [data-format='cassette'] {
+    --tl-spine-h: 84px;
+    --tl-face-w: 56px;
+    --tl-face-h: 84px;
+  }
+}
+
+.tl-wall[data-wallpaper='living_room'] {
+  background-color:#B7BE9E;
+  background-image:radial-gradient(ellipse at 18% -10%,rgba(255,238,205,.65),transparent 55%),repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 16px,transparent 16px 44px);
+}
+
+.tl-wall[data-wallpaper='living_room'] .tl-floor {
+  background: linear-gradient(rgba(0,0,0,.28),transparent 35%),repeating-linear-gradient(90deg,#7A5536 0 140px,#5F4029 140px 142px,#84603F 142px 300px,#5F4029 300px 302px);
+}
+
+.tl-wall[data-wallpaper='home_office'] {
+  background-color:#2D3E36;
+  background-image:radial-gradient(ellipse at 78% 0%,rgba(255,214,150,.28),transparent 55%),radial-gradient(circle at 12px 12px,rgba(255,255,255,.07) 1.6px,transparent 2.6px);
+  background-size:100% 100%,24px 24px;
+  --tl-room-ink: #F4EEE3;
+}
+
+.tl-wall[data-wallpaper='home_office'] .tl-floor {
+  background: linear-gradient(rgba(0,0,0,.35),transparent 40%),repeating-linear-gradient(90deg,#3E2A1C 0 120px,#2A1C12 120px 122px,#47301F 122px 260px,#2A1C12 260px 262px);
+}
+
+.tl-wall[data-wallpaper='kitchen'] {
+  background-color:#EEE5D0;
+  background-image:radial-gradient(ellipse at 50% -10%,rgba(255,255,255,.7),transparent 60%),linear-gradient(rgba(125,105,75,.16) 2px,transparent 2px),linear-gradient(90deg,rgba(125,105,75,.16) 2px,transparent 2px);
+  background-size:100% 100%,46px 46px,46px 46px;
+}
+
+.tl-wall[data-wallpaper='kitchen'] .tl-floor {
+  background: linear-gradient(rgba(0,0,0,.22),transparent 40%),conic-gradient(#B8603E 25%,#C97452 0 50%,#B8603E 0 75%,#C97452 0) 0 0/56px 56px;
+}
+
+.tl-wall[data-wallpaper='late_night'] {
+  background-color:#1B1930;
+  background-image:radial-gradient(circle at 86% 26%,rgba(255,150,70,.38),transparent 32%),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 64px);
+  --tl-room-ink: #F4EEE3;
+}
+
+.tl-wall[data-wallpaper='late_night'] .tl-floor {
+  background: linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.2)),repeating-linear-gradient(90deg,#4A3324 0 140px,#2E2017 140px 142px,#523928 142px 300px,#2E2017 300px 302px);
+}
+
+.tl-wall[data-wallpaper='beach_house'] {
+  background-color:#D6E4E3;
+  background-image:radial-gradient(ellipse at 12% 0%,rgba(255,243,210,.85),transparent 50%),repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(70,115,125,.07) 0 1px,transparent 1px 5px);
+}
+
+.tl-wall[data-wallpaper='beach_house'] .tl-floor {
+  background: linear-gradient(rgba(0,0,0,.14),transparent 35%),repeating-linear-gradient(90deg,#D9C9AE 0 160px,#BFAE90 160px 162px,#E3D5BC 162px 330px,#BFAE90 330px 332px);
+}
