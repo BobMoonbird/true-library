@@ -242,3 +242,22 @@ test('signed out, a record does not play and says why', async ({ page }) => {
   await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
   await expect(page.getByText('Sign in with Spotify to play records')).toBeVisible()
 })
+
+test('the record sheet plays a record and stacks it, with undo', async ({ page }) => {
+  const fake = newFake()
+  await signedInDemo(page, fake)
+  const flip = page.getByRole('region', { name: 'Flip through' })
+  const stackTab = page.getByRole('tab', { name: /Stack/ })
+
+  // Tapping the raised record opens its sheet.
+  await flip.getByRole('button', { name: 'Blue by Joni Mitchell' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Blue' })
+  await sheet.getByRole('button', { name: '+ Stack' }).click()
+  await expect(stackTab).toContainText('1')
+  await expect(sheet.getByRole('button', { name: 'Take off the stack' })).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(stackTab).toContainText('0')
+
+  await sheet.getByRole('button', { name: 'Play now' }).click()
+  await expect.poll(() => fake.context).toBe('spotify:album:demo000')
+})

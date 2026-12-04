@@ -2,7 +2,6 @@ import type { LibraryRecord } from '@tl/core'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { groupByPlace, useLiveRecords, useRoom, useShelves, useStackItems } from '../../data/hooks'
 import { useUi } from '../../state/ui'
-import { toast } from '../../ui/toast'
 import { SleeveStand, Turntable } from '../player/Furniture'
 import { DUSTY_DAYS, daysSincePlayed, formatMs, playedLabel, sideBStart } from '../player/logic'
 import {
@@ -16,7 +15,7 @@ import {
 } from '../player/usePlayback'
 import { Cover } from '../records/Cover'
 import s from './PlayScreen.module.css'
-import { addToStack } from './stack'
+import { stackWithUndo } from './register'
 
 const isPhone = () => window.matchMedia('(max-width: 899px)').matches
 
@@ -189,10 +188,7 @@ function FlipThrough() {
               type="button"
               className="btn"
               disabled={stacked.has(cur.id)}
-              onClick={async () => {
-                const i = await addToStack(cur.id)
-                toast(i === 0 ? `${cur.title} plays next` : `${cur.title} is number ${i + 1} on the Stack`)
-              }}
+              onClick={() => void stackWithUndo(cur.id, null)}
             >
               {stacked.has(cur.id) ? 'In the stack' : '+ Stack'}
             </button>
