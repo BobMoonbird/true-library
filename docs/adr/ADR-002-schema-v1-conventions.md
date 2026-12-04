@@ -22,3 +22,15 @@ Schema v1 is defined once in `packages/core/src/schema.ts` (zod) and used by Dex
 
 - `validateLibrary()` in core checks the structural rules (one place per record, no dangling refs, no stack cycles); tests run it after every operation.
 - Renaming a column later means a Dexie version bump and a D1 migration, as usual.
+
+## Addendum: removing a record completely (Boris, 2026-12-04)
+
+`record.status` gains a third value, `removed`. Removing a record takes it off its shelf or the table and out of every stack, and hides it everywhere. The row stays as a tombstone, so:
+
+- the next import doesn't bring it back while it's still saved in Spotify;
+- sync (M2) can tell other devices about the removal (deleted rows such as stack items are logged as `{"_deleted": true}`);
+- the user can undo or restore it later, and it comes back onto the table.
+
+A removed album returns by itself only if it is saved in Spotify **again after** the removal (its Spotify `added_at` is newer). Mixtapes have no saved-at time, so a removed mixtape stays removed until the user restores it.
+
+Removing in True Library **does not** unsave the album in Spotify (decided by Boris, 2026-12-04: True Library only).

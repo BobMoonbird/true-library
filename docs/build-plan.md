@@ -121,7 +121,7 @@ Spikes live on short-lived `spike/*` branches and are not merged into `main` (ex
 
 ### 8. Shelving
 
-- **Delivers:** create, rename, reorder and delete shelves (delete sends records back to the table, never deletes records); desktop drag with dnd-kit from table to shelf and within/between shelves; touch "Place" sheet + Reorder mode (per S3); keyboard path through the same sheet; undo for every shelve; every write goes to Dexie + change log in one transaction.
+- **Delivers:** create, rename, reorder and delete shelves (delete sends records back to the table, never deletes records); **remove a record from the library completely** (logic done in step 6, ADR-002 addendum; UI needs a confirm + undo, and a way to see and restore removed records); desktop drag with dnd-kit from table to shelf and within/between shelves; touch "Place" sheet + Reorder mode (per S3); keyboard path through the same sheet; undo for every shelve; every write goes to Dexie + change log in one transaction.
 - **Tests:** core invariants re-checked after each E2E action; E2E "shelve 10 records by sheet, reorder, undo".
 - **Boris checks ★:** shelve a real evening's worth of albums on desktop and phone.
 

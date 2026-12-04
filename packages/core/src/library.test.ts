@@ -4,6 +4,7 @@ import {
   type LibrarySnapshot,
   moveRecord,
   recordsIn,
+  removeRecord,
   returnShelfToTable,
   validateLibrary,
   wouldCreateCycle,
@@ -134,5 +135,30 @@ describe('stacks', () => {
       's1',
     )
     expect(flat).toEqual(['r1', 't2', 'r1'])
+  })
+})
+
+describe('removeRecord', () => {
+  test('takes the record out of every place and stack, keeping a tombstone', () => {
+    const lib = smallLibrary()
+    const stack_items = [item('i1', 's1', 'a0', 'record', 'r2'), item('i2', 's1', 'a1', 'record', 'r1')]
+    const { record: r2, deleteStackItems } = removeRecord({ records: lib.records, stack_items }, 'r2', T0 + 1)
+    const next = {
+      ...apply(lib, [r2]),
+      stack_items: stack_items.filter((i) => !deleteStackItems.includes(i)),
+    }
+    expect(r2).toMatchObject({ status: 'removed', shelf_id: null, updated_at: T0 + 1 })
+    expect(deleteStackItems.map((i) => i.id)).toEqual(['i1'])
+    expect(recordsIn(next.records, 'A').map((r) => r.id)).toEqual(['r1', 'r3'])
+    expect(recordsIn(next.records, null).map((r) => r.id)).toEqual(['t1', 't2'])
+    expect(flattenStack(next, 's1')).toEqual(['r1'])
+    expect(validateLibrary(next)).toEqual([])
+  })
+
+  test('a stack still pointing at a removed record is reported', () => {
+    const lib = smallLibrary()
+    const removed = apply(lib, [removeRecord({ records: lib.records, stack_items: [] }, 'r1', T0).record])
+    const v = validateLibrary({ ...removed, stack_items: [item('i1', 's1', 'a0', 'record', 'r1')] })
+    expect(v.map((x) => x.code)).toEqual(['stack-item-missing-ref'])
   })
 })

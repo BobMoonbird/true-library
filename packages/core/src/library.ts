@@ -14,9 +14,28 @@ export interface LibrarySnapshot {
 /** Where a record lives: a shelf id, or null for the table. */
 export type Place = string | null
 
-/** Records in one place (a shelf, or the table), in order. */
+/** Records in one place (a shelf, or the table), in order. Removed records are in no place. */
 export function recordsIn(records: readonly LibraryRecord[], place: Place): LibraryRecord[] {
-  return records.filter((r) => r.shelf_id === place).sort(byPosition)
+  return records.filter((r) => r.shelf_id === place && r.status !== 'removed').sort(byPosition)
+}
+
+/**
+ * Remove a record from the library completely: it leaves its shelf (or the table) and every
+ * stack, and is hidden everywhere. The row stays as a tombstone with `status = removed` so the
+ * next import doesn't bring it back while it is still saved in Spotify, and so sync can tell other
+ * devices. Returns the updated record and the stack items to delete.
+ */
+export function removeRecord(
+  snapshot: Pick<LibrarySnapshot, 'records' | 'stack_items'>,
+  recordId: string,
+  now: Millis,
+): { record: LibraryRecord; deleteStackItems: StackItem[] } {
+  const record = snapshot.records.find((r) => r.id === recordId)
+  if (!record) throw new Error(`Unknown record ${recordId}`)
+  return {
+    record: { ...record, status: 'removed', shelf_id: null, updated_at: now },
+    deleteStackItems: snapshot.stack_items.filter((i) => i.kind === 'record' && i.ref === recordId),
+  }
 }
 
 /**
@@ -79,7 +98,7 @@ export function flattenStack(
   snapshot: Pick<LibrarySnapshot, 'records' | 'stack_items'>,
   stackId: string,
 ): string[] {
-  const known = new Set(snapshot.records.map((r) => r.id))
+  const known = new Set(snapshot.records.filter((r) => r.status !== 'removed').map((r) => r.id))
   const out: string[] = []
   const walk = (id: string, path: Set<string>) => {
     for (const item of stackItemsOf(snapshot.stack_items, id)) {
@@ -128,6 +147,7 @@ export function validateLibrary(lib: LibrarySnapshot): Violation[] {
   for (const r of lib.records) {
     if (recordIds.has(r.id)) out.push({ code: 'duplicate-record-id', record_id: r.id })
     recordIds.add(r.id)
+    if (r.status === 'removed') continue
     if (r.shelf_id !== null && !shelfIds.has(r.shelf_id))
       out.push({ code: 'record-on-missing-shelf', record_id: r.id, shelf_id: r.shelf_id })
     const key = r.shelf_id ?? ''
@@ -141,10 +161,11 @@ export function validateLibrary(lib: LibrarySnapshot): Violation[] {
     }
   }
 
+  const liveRecordIds = new Set(lib.records.filter((r) => r.status !== 'removed').map((r) => r.id))
   for (const i of lib.stack_items) {
     if (!stackIds.has(i.stack_id))
       out.push({ code: 'stack-item-in-missing-stack', item_id: i.id, stack_id: i.stack_id })
-    const known = i.kind === 'record' ? recordIds : stackIds
+    const known = i.kind === 'record' ? liveRecordIds : stackIds
     if (!known.has(i.ref))
       out.push({ code: 'stack-item-missing-ref', item_id: i.id, kind: i.kind, ref: i.ref })
   }

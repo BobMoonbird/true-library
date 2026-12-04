@@ -27,3 +27,20 @@ export function changeFor<T extends Record<string, unknown>>(
     device_id: ctx.device_id,
   }
 }
+
+/** Change-log entry for a deleted row (e.g. a stack item). Sync applies `_deleted` as a delete. */
+export function deletionFor(
+  table: TableName,
+  row: Record<string, unknown>,
+  ctx: { user_id: string; device_id: string; now: Millis },
+): ChangeLogEntry {
+  return {
+    user_id: ctx.user_id,
+    rev: 0,
+    table_name: table,
+    row_id: rowId(table, row),
+    fields_json: JSON.stringify({ _deleted: true }),
+    updated_at: ctx.now,
+    device_id: ctx.device_id,
+  }
+}
