@@ -27,3 +27,9 @@ test('every per-user table is keyed by user_id', () => {
     expect(columns(table), table).toContain('user_id')
   }
 })
+
+test('CHECK constraints allow every value of the core enums', async () => {
+  const { RecordStatus } = await import('@tl/core')
+  const check = sql.match(/status\s+TEXT NOT NULL CHECK \(status IN \(([^)]*)\)\)/)?.[1] ?? ''
+  for (const v of RecordStatus.options) expect(check).toContain(`'${v}'`)
+})

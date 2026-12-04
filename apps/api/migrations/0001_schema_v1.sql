@@ -21,7 +21,7 @@ CREATE TABLE record (
   year_original  INTEGER,
   cover_url      TEXT,
   added_at       INTEGER NOT NULL,
-  status         TEXT NOT NULL CHECK (status IN ('saved', 'gone')),
+  status         TEXT NOT NULL CHECK (status IN ('saved', 'gone', 'removed')),
   shelf_id       TEXT,           -- NULL = on the table. One album, one place.
   position       TEXT NOT NULL,
   notes          TEXT,
