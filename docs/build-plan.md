@@ -62,7 +62,7 @@ Spikes live on short-lived `spike/*` branches and are not merged into `main` (ex
 
 - **Build:** on the S1 page, pick two albums and play them as one Stack: (a) remote control of the Spotify app via `PUT /me/player/play` with flattened track URIs; (b) in a desktop tab via the Web Playback SDK device. Try 50, 100, 300, 800 URIs.
 - **Proves:** the URI limit per play call; whether long Stacks need "play first album + queue the rest" (`POST /me/player/queue`); the "no active device" path (deep link `spotify:` then retry); SDK loads under the Pages CSP meta tag.
-- **Outcome:** ADR-002 "How a Stack plays". If the limit is low, M1 plays one album and queues the rest (plan, Milestones section).
+- **Outcome:** ADR-003 "How a Stack plays". If the limit is low, M1 plays one album and queues the rest (plan, Milestones section).
 - **Boris checks ★:** press play on the phone page, music starts in the Spotify app; same in a desktop browser tab.
 
 ### S3 — Shelving gesture on touch (*parallel*)
@@ -76,7 +76,7 @@ Spikes live on short-lived `spike/*` branches and are not merged into `main` (ex
 - Running now in its own thread: rebuild the plain HTML prototype to evaluate the UX.
 - **Outcome:** a short list of UX changes. Anything accepted goes into steps 7–11 below before they start.
 
-**M0 exit:** S1–S3 notes written, ADR-002 (Stack playback) and any gesture/UX changes agreed with Boris. Tag nothing.
+**M0 exit:** S1–S3 notes written, ADR-003 (Stack playback) and any gesture/UX changes agreed with Boris. Tag nothing.
 
 ## M1 — local MVP
 
@@ -98,7 +98,7 @@ Spikes live on short-lived `spike/*` branches and are not merged into `main` (ex
 
 ### 4. `packages/spotify` — Spotify client and Player
 
-- **Delivers:** PKCE (verifier, redirect, code exchange) using the S1 approach; token storage + refresh 5 min before expiry and on 401; request queue (max 4 in flight, honours `429 Retry-After`); typed calls: `/me`, `/me/albums` (paged), `/me/playlists` (paged), playlist tracks, `/me/player/*`, `/me/player/devices`; `Player` interface, `RemoteSpotifyPlayer` (with ADR-002's Stack strategy), `SdkPlayer` (real if S2 went well, else a stub that falls back to remote).
+- **Delivers:** PKCE (verifier, redirect, code exchange) using the S1 approach; token storage + refresh 5 min before expiry and on 401; request queue (max 4 in flight, honours `429 Retry-After`); typed calls: `/me`, `/me/albums` (paged), `/me/playlists` (paged), playlist tracks, `/me/player/*`, `/me/player/devices`; `Player` interface, `RemoteSpotifyPlayer` (with ADR-003's Stack strategy), `SdkPlayer` (real if S2 went well, else a stub that falls back to remote).
 - **Tests:** MSW-backed unit tests for paging, refresh, 429 back-off, no-active-device.
 
 ### 5. App shell and deploy
