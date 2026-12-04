@@ -32,7 +32,8 @@ pnpm monorepo · TypeScript strict · React 19 + Vite · TanStack Router + Query
 ## Open decisions — ask, don't assume
 
 - ~~Hosting for M1~~ **Decided:** GitHub Pages at https://bobmoonbird.github.io/true-library/ (see `docs/adr/ADR-001-hosting-github-pages.md`: base path, hash routing, 127.0.0.1 dev, Worker on Cloudflare from M2).
-- Repo visibility (public/private; Pages on private needs a paid plan), custom domain, n8n hosting, Cloudflare account for the M2 Worker.
+- ~~Repo visibility~~ **Decided:** public (2026-12-04).
+- Custom domain, n8n hosting, Cloudflare account for the M2 Worker.
 - Final name for the up-next pile ("Stack" in prototypes; "bag" in older docs). Use `stack` in code until decided.
 
 ## Working rules

@@ -40,10 +40,9 @@
 
 ## Step 0 — Repo and decisions (this PR)
 
-- Repo `bobmoonbird/true-library` seeded with the handoff bundle (`docs/`, `prototypes/`, `design/`, `CLAUDE.md`, `KICKOFF.md`).
+- Public repo `bobmoonbird/true-library` (decided 2026-12-04) seeded with the handoff bundle (`docs/`, `prototypes/`, `design/`, `CLAUDE.md`, `KICKOFF.md`).
 - `docs/adr/ADR-001-hosting-github-pages.md`, `docs/adr/ADR-000-template.md`, `.env.example`.
 - **Decisions still open** (none block M0):
-  - Repo visibility. GitHub Pages from a private repo needs a paid GitHub plan; free plan → public repo.
   - Name of the up-next pile (`stack` in code until decided).
   - Cloudflare account for the M2 Worker (not needed in M1).
   - Custom domain, n8n hosting (not needed in M1).
@@ -57,7 +56,7 @@ Spikes live on short-lived `spike/*` branches and are not merged into `main` (ex
 - **Build:** one-page Vite app with `base: '/true-library/'` for build and `/` for dev, dev server on `127.0.0.1:5173`; PKCE login using the redirect URI `origin + BASE_URL`; after login show `GET /me` and the count from `GET /me/albums`. Deploy with a minimal `deploy-web.yml` (Pages source "GitHub Actions").
 - **Proves:** both registered redirect URIs work exactly as registered; tokens survive reload in IndexedDB; refresh works; the hash router leaves `?code=` alone; a service worker can register under `/true-library/`.
 - **Boris checks ★:** open the production URL on phone and desktop, sign in, see your album count.
-- **Needs:** repo visibility settled (Pages must be able to publish); Boris's OK to deploy this spike page.
+- **Needs:** Boris's OK to deploy this spike page.
 
 ### S2 — Playing a Stack
 

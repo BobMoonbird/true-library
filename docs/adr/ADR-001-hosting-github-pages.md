@@ -39,7 +39,7 @@ GitHub Pages serves static files only. M1 doesn't need a server. From **M2 (sync
 ## Consequences
 
 - Everything lives on GitHub: code, CI, hosting. No Cloudflare account is needed until M2.
-- **GitHub Pages on a private repository needs a paid GitHub plan** (Pro or higher). On a free plan the repo must be public for Pages to work. Repo visibility is decided separately.
+- **GitHub Pages on a private repository needs a paid GitHub plan** (Pro or higher). On a free plan the repo must be public for Pages to work. The repo is public (Boris, 2026-12-04), so Pages works on the free plan.
 - No PR previews and no custom headers. Acceptable for one to five users.
 - Moving to Cloudflare Pages or a custom domain later means: change Vite `base` to `/`, register a new redirect URI, optionally switch to browser history. Data is unaffected (it's in IndexedDB and, from M2, D1).
 
