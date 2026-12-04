@@ -1,29 +1,43 @@
-# True Library — handoff bundle
+# True Library
 
-Everything from the True Library project on claude.ai, exported as local files for Claude Code. Exported 2026-12-04.
+A personal record library over Spotify: a room with shelves (one album, one place), a table for new arrivals, a Stack to play next, and a turntable that drives Spotify. Local-first PWA, hosted at https://bobmoonbird.github.io/true-library/.
 
-**To start building:** unzip, `cd true-library-handoff`, run `claude`, and paste the prompt from `KICKOFF.md`. `CLAUDE.md` is loaded automatically and gives Claude Code the project context and rules.
+- Start here: [`CLAUDE.md`](CLAUDE.md), [`docs/00-overview.md`](docs/00-overview.md), [`docs/build-plan.md`](docs/build-plan.md)
+- Decisions: [`docs/adr/`](docs/adr/)
+- UI reference: open [`prototypes/desktop.html`](prototypes/desktop.html) and [`prototypes/mobile.html`](prototypes/mobile.html) in a browser
 
-```
-CLAUDE.md                          project memory for Claude Code (rules, stack, reading order)
-KICKOFF.md                         first prompt to paste (scaffold + M0/M1)
-docs/
-  00-overview.md                   all decisions so far (project overview doc)
-  01-product-concept.md            Product Concept (Draft v0.1)
-  02-playback-and-tech-options.md  Playback & Tech Options
-  03-ai-librarian-strategy.md      AI Technical Strategy, Implementation Plan & Evals
-  04-technical-implementation-plan.md  Technical Implementation Plan  ← build spec
-  research/licensing-and-royalties.md  Music Streaming Licensing & Royalty Models
-prototypes/
-  desktop.html                     clickable desktop prototype (open in a browser)
-  mobile.html                      clickable mobile prototype (open in a browser)
-design/
-  README.md                        how to use the design-canvas export
-  canvas.json                      board layout and titles
-  boards/*.dc.html                 9 artboards (style board, wallpapers, mobile, desktop, formats)
+## Run locally
+
+Needs Node 22+ and pnpm 10 (`corepack enable`).
+
+```sh
+pnpm install
+cp .env.example apps/web/.env.local
+pnpm dev            # http://127.0.0.1:5173/ (use 127.0.0.1, not localhost: Spotify only accepts that)
 ```
 
-**What didn't come across:**
+| Command | Does |
+| --- | --- |
+| `pnpm lint` / `pnpm format` | Biome check / fix |
+| `pnpm typecheck` | `tsc` in every package |
+| `pnpm test` | Vitest, all packages |
+| `pnpm build` | Production build (base path `/true-library/`) |
+| `pnpm e2e` | Playwright against the production build at `http://127.0.0.1:4173/true-library/` |
 
-- Diagrams embedded in the docs (architecture, organising model, roadmaps) appear as `[embedded content: …]` placeholders; the surrounding text carries their meaning. Open the original doc links in `docs/00-overview.md` to see them.
-- The design boards need the claude.ai design-canvas runtime (`support.js`) to render; use them as source for tokens and component styling. The two prototypes open standalone.
+If Playwright can't download its browser, run E2E with a local Chrome: `PW_CHROME_PATH=/path/to/chrome pnpm e2e`.
+
+## Layout
+
+```
+apps/web        React PWA (Vite)
+apps/api        Cloudflare Worker (Hono) + D1, from M2
+packages/core   domain types, zod schemas, fractional indexing, invariants
+packages/spotify  Spotify Web API client, PKCE, Player adapters
+packages/ui     design tokens, fonts, components
+evals/          librarian evals (M3+)
+docs/           product, tech, ADRs, build plan
+prototypes/     clickable HTML prototypes (reference)
+design/         design-canvas source (reference)
+```
+
+The original handoff notes are in [`docs/handoff-README.md`](docs/handoff-README.md).

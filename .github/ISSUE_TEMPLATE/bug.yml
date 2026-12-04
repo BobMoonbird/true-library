@@ -1,0 +1,11 @@
+name: Bug
+description: Something in True Library doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you saw. Phone or desktop, which browser.
+    validations:
+      required: true
