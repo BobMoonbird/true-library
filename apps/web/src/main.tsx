@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 import './styles/global.css'
 import { router } from './app/router'
 import { seedDemoIfAsked } from './data/demo'
+import { registerStackAndPlay } from './features/play/register'
 import { registerServiceWorker } from './pwa'
 import { startSession } from './session/useSession'
 
@@ -20,4 +21,5 @@ void Promise.all([startSession(), seedDemoIfAsked()]).finally(() => {
     </StrictMode>,
   )
 })
+registerStackAndPlay()
 registerServiceWorker()
