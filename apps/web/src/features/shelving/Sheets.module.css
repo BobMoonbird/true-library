@@ -1,0 +1,265 @@
+/* Record, Place, Shelf and New shelf sheets (UX spec §5, §8). */
+.recHead {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  margin: 4px 0 16px;
+}
+.recTitle {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: var(--tl-tracking-snug);
+  line-height: 1.15;
+}
+.recArtist {
+  color: var(--tl-ink-2);
+  margin-top: 4px;
+}
+.note {
+  font-size: 12px;
+  color: var(--tl-ink-3);
+  margin-top: 6px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  font-size: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--tl-line);
+  border-bottom: 1px solid var(--tl-line);
+  margin-bottom: 14px;
+}
+.facts dt {
+  color: var(--tl-ink-3);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--tl-tracking-wide);
+  padding-top: 2px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 12px;
+}
+.removeLink,
+.linkBtn {
+  margin-top: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tl-ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 40px;
+}
+.removeLink {
+  color: #b3261e;
+}
+.confirm {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: var(--tl-radius-lg);
+  background: #fbeae7;
+  border: 1px solid #efc2ba;
+  font-size: 14px;
+}
+.confirm ul {
+  margin: 8px 0 0 18px;
+  color: var(--tl-ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.step {
+  font-size: 14px;
+  color: var(--tl-ink-2);
+  margin: 6px 0 10px;
+}
+.step b {
+  color: var(--tl-ink);
+}
+.shelfList {
+  display: grid;
+  gap: 6px;
+}
+.shelfRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--tl-line);
+  border-radius: var(--tl-radius-lg);
+  background: var(--tl-card);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+.shelfRow:disabled {
+  opacity: 0.45;
+}
+.shelfRow:hover:not(:disabled) {
+  border-color: var(--tl-ink-3);
+}
+.shelfRow.current {
+  border-style: dashed;
+  border-color: var(--tl-ink-3);
+}
+.count {
+  font-family: var(--tl-font-mono);
+  font-size: 12px;
+  color: var(--tl-ink-3);
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--tl-line);
+  border-radius: var(--tl-radius-md);
+  background: #fff;
+  font-size: 16px; /* 16px stops iOS zooming into the field */
+}
+.field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.field > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tl-ink-3);
+  text-transform: uppercase;
+  letter-spacing: var(--tl-tracking-wide);
+}
+.toggle {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+.toggle input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--tl-accent);
+}
+.toggle span {
+  display: grid;
+  gap: 2px;
+}
+.toggle small {
+  color: var(--tl-ink-3);
+}
+
+/* Place step 2: a mini shelf with tappable gaps */
+.slots {
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  padding: 12px 6px;
+  background: linear-gradient(var(--tl-wood-lo), var(--tl-wood));
+  border-radius: var(--tl-radius-md);
+  box-shadow: var(--tl-shadow-shelf-inset);
+}
+.slotRec {
+  flex: none;
+  width: 52px;
+  pointer-events: none;
+}
+.gap {
+  flex: none;
+  width: 22px;
+  min-height: 52px;
+  position: relative;
+}
+.gap::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.gap:hover::after {
+  background: rgba(255, 255, 255, 0.5);
+}
+.gapOn::after,
+.gapOn:hover::after {
+  background: var(--tl-accent);
+  box-shadow: 0 0 0 3px rgba(226, 87, 43, 0.3);
+}
+.slotLine {
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Shelf sheet grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-paper-2);
+  min-height: 90px;
+}
+.gridRec {
+  position: relative;
+  cursor: grab;
+}
+.pos {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--tl-font-mono);
+  font-size: 11px;
+  color: var(--tl-ink-3);
+  text-align: center;
+}
+.danger {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--tl-line);
+  font-size: 14px;
+}
+
+/* Removed list (mounted under Find → Saved on Spotify) */
+.removed {
+  margin-top: 28px;
+}
+.removed h3 {
+  font-size: 18px;
+  font-weight: 800;
+}
+.removed ul {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.removed li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.removedName {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.removedName span {
+  color: var(--tl-ink-2);
+  font-size: 13px;
+}
