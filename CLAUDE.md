@@ -7,12 +7,12 @@ True Library is a personal music library manager that puts Spotify albums "back 
 1. `docs/00-overview.md` — every decision so far, in one page.
 2. `docs/build-plan.md` — **the ordered M0/M1 build plan.** Follow its steps in order.
 3. `docs/04-technical-implementation-plan.md` — **the build spec**: repo layout, stack, schema v1, sync protocol, Spotify auth/scopes, Player adapters, CI/CD, milestones. When docs disagree, this one wins (it is the newest).
-3. `docs/01-product-concept.md` — what and why; core loop, metaphor, scope.
-4. `docs/02-playback-and-tech-options.md` — Spotify 2026 constraints and endpoints.
-5. `docs/03-ai-librarian-strategy.md` — AI librarian (M3+ only; don't build early).
-6. `prototypes/desktop.html`, `prototypes/mobile.html` — clickable UI reference; open in a browser. Match their look, layout and interaction patterns.
-7. `design/` — design-canvas source (needs a runtime that isn't included; mine it for tokens, don't try to run it). See `design/README.md`.
-8. `docs/research/licensing-and-royalties.md` — background only.
+4. `docs/01-product-concept.md` — what and why; core loop, metaphor, scope.
+5. `docs/02-playback-and-tech-options.md` — Spotify 2026 constraints and endpoints.
+6. `docs/03-ai-librarian-strategy.md` — AI librarian (M3+ only; don't build early).
+7. `prototypes/desktop.html`, `prototypes/mobile.html` — clickable UI reference; open in a browser. Match their look, layout and interaction patterns.
+8. `design/` — design-canvas source (needs a runtime that isn't included; mine it for tokens, don't try to run it). See `design/README.md`.
+9. `docs/research/licensing-and-royalties.md` — background only.
 
 ## Non-negotiables
 
