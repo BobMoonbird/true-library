@@ -23,6 +23,7 @@ export const RecordKind = z.enum(['album', 'mixtape'])
 export const RecordStatus = z.enum(['saved', 'gone', 'removed'])
 export const Service = z.enum(['spotify', 'apple', 'navidrome'])
 export const Format = z.enum(['vinyl', 'cd', 'cassette'])
+export const Wood = z.enum(['walnut', 'oak', 'ash'])
 export const Wallpaper = z.enum(['living_room', 'home_office', 'kitchen', 'late_night', 'beach_house'])
 export const ShelfKind = z.enum(['shelf', 'crate'])
 export const SeparatorKind = z.enum(['artist_letter', 'artist', 'era', 'theme', 'mood', 'format', 'custom'])
@@ -71,6 +72,10 @@ export const Room = z.object({
   name: z.string().min(1).max(40),
   wallpaper: Wallpaper,
   format: Format,
+  /** Shelf and furniture wood (Style sheet, UX spec §11). */
+  wood: Wood,
+  /** Vinyl: pause at the halfway track so you "flip to side B" (UX spec §10). */
+  side_b_pause: z.boolean(),
   updated_at: Millis,
 })
 
@@ -161,6 +166,7 @@ export type RecordStatus = z.infer<typeof RecordStatus>
 export type Service = z.infer<typeof Service>
 export type Format = z.infer<typeof Format>
 export type Wallpaper = z.infer<typeof Wallpaper>
+export type Wood = z.infer<typeof Wood>
 export type ShelfKind = z.infer<typeof ShelfKind>
 export type SeparatorKind = z.infer<typeof SeparatorKind>
 export type StackItemKind = z.infer<typeof StackItemKind>

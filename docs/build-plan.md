@@ -1,12 +1,27 @@
 # True Library — build plan for M0 and M1
 
-- Status: **proposed, waiting for Boris's OK** (no app code until approved)
+- Status: **approved and in progress** (UX final since 2026-12-04: `docs/ux-spec.md`)
 - Date: 2026-12-04
 - Based on: `KICKOFF.md`, `docs/04-technical-implementation-plan.md`, `docs/02-playback-and-tech-options.md` (spikes), ADR-001 (GitHub Pages)
 
 **Goal of M1 (v0.1):** Boris uses True Library daily at https://bobmoonbird.github.io/true-library/ — sign in with Spotify, import saved albums and playlists onto the table, arrange them on shelves, pile records on the Stack and play them through Spotify. All data is local (IndexedDB); export to JSON. No server yet.
 
 **How to read this:** steps run in order unless marked *parallel*. Each step is one or a few small PRs, ends with green CI, and lists what Boris can check. ★ marks a checkpoint where Boris looks at something real before we go on.
+
+**Status (2026-12-04):** steps 1–4, the step 6 data layer, 12 and 13 are merged. Steps 5 and 7 (shell + room skeleton) are in the `m1/07-shell` PR. Steps 8–11 run in parallel threads, split below. S1 and S2 still wait for Boris's OK to deploy.
+
+## Parallel split for steps 6–11
+
+The final UX is in `docs/ux-spec.md`; §13 maps its sections to these steps. Each thread owns its folder and branch. Shared files (`app/Shell.tsx`, `app/SheetHost.tsx`, `app/router.tsx`, `ui/*`, `data/hooks.ts`, `state/ui.ts`) change only through small, additive edits; replace your own `SheetHost` case, don't restructure the file.
+
+| Thread | Steps | Branch | Owns | Touches lightly |
+|---|---|---|---|---|
+| A. Shelving | 8 | `m1/08-shelving` | `features/shelving/*` (record sheet, Place sheet, shelf + new shelf sheets, drag engine, undo history, remove/restore actions) | `SheetHost` cases record/place/shelf/new-shelf; `data-drop` hooks in `features/room/Bookcase.tsx`; card drag in `features/dock/Dock.tsx` |
+| B. Stack + Play | 9 | `m1/09-play` | `features/player/*`, `features/play/*`, Stack actions | `SheetHost` case no-device; Stack tab in `Dock.tsx`; `data-drop="player"` |
+| C. Find + import | 6, 10 | `m1/10-find` | `features/find/*`, Spotify search call in `packages/spotify` | Empty-room card in `RoomScreen.tsx` |
+| D. Style | 11 | `m1/11-style` | `features/style/*` | `SheetHost` case style |
+
+Each thread rebases on `main` after the shell PR merges and adds its own E2E spec file in `apps/web/e2e/` (one file per thread). `?demo` / `?demo=reset` seeds a demo library for local testing.
 
 ---
 
@@ -18,20 +33,20 @@
 | **M0 — spikes (prove the risky parts, throwaway code)** ||||
 | S1 | Pages + base path + PKCE login | Login round trip on prod URL and on 127.0.0.1 | 0 |
 | S2 | Playing a Stack | Answer: how many track URIs per play call; remote vs SDK | S1 |
-| S3 | Shelving gesture on touch | Decision: drag vs Place sheet on phones | 0 (*parallel* to S1–S2) |
-| S4 | UX review of the prototypes | List of UX changes to fold into M1 | 0 (*parallel*, separate thread) |
+| S3 | ~~Shelving gesture on touch~~ | **Closed** by the final UX (`docs/ux-spec.md` §1, §6): drag everywhere (press-and-hold on touch) plus the Place sheet | — |
+| S4 | ~~UX review of the prototypes~~ | **Closed** 2026-12-04: prototype v2 is the final MVP UX (`prototypes/v2/index.html`, `docs/ux-spec.md`) | — |
 | **M1 — local MVP (v0.1)** ||||
 | 1 | Workspace + CI skeleton | pnpm monorepo, Biome, Vitest, Playwright, CI | M0 done |
 | 2 | `packages/core` | Schema v1 (zod), fractional index, "one album, one place" | 1 |
 | 3 | `packages/ui` | Tokens, fonts, vinyl Sleeve / ShelfRail / Deck | 1 (*parallel* to 2) |
 | 4 | `packages/spotify` | PKCE, refresh, rate-limited queue, typed calls, Player | 1, S1, S2 |
-| 5 | App shell + deploy | Router, 5 tabs, Dexie, PWA, Pages deploy workflow | 2, 3 |
+| 5 | App shell + deploy | Router, 3 destinations (Room, Find, Play) + Style sheet, dock, Dexie, PWA, manual Pages workflow | 2, 3 |
 | 6 | Sign in + import | Albums + playlists land "On the table" | 4, 5 |
-| 7 | Room screen | Wallpaper, shelves, table, turntable dock | 3, 6 |
-| 8 | Shelving | Create/rename/reorder shelves; drag + Place sheet; undo | 7, S3 |
-| 9 | Stack + play | Add to Stack, play through Spotify | 4, 8 |
-| 10 | Find | Local search over the library | 6 (*parallel* to 8–9) |
-| 11 | Style | Wallpaper picker; format switch (vinyl only) | 7 (*parallel* to 8–10) |
+| 7 | Room screen | Wallpaper, bookcase in 3 layouts, table + Stack objects, turntable, sleeve stand | 3, 5 |
+| 8 | Shelving | Record sheet, Place sheet, drag (mouse + touch), shelves, undo, remove/restore | 7 |
+| 9 | Stack + play | Stack, player bar, Play screen, sleeve stand, side B pause | 4, 7, S2 |
+| 10 | Find | Search Spotify, Saved on Spotify (import UI), removed list | 6 (*parallel* to 8–9) |
+| 11 | Style | Style sheet: wallpaper, wood, format (vinyl only), side B pause | 7 (*parallel* to 8–10) |
 | 12 | Export | Download library as JSON | 2, 5 |
 | 13 | `apps/api` stub | Hono `/health` + D1 migration v1, not deployed | 2 (*any time*) |
 | 14 | Polish + release v0.1 | Perf budget, a11y, E2E for the core loop, tag | all |
@@ -103,7 +118,7 @@ Spikes live on short-lived `spike/*` branches and are not merged into `main` (ex
 
 ### 5. App shell and deploy
 
-- **Delivers:** Vite + React 19 app with `base` per ADR-001; TanStack Router (hash history) with tabs Room, Find, Shelves, Play, Style (desktop layout + mobile tab bar, as in the prototypes); Dexie DB v1 from the core schemas; Zustand stores (player, drag, current room/format); vite-plugin-pwa (manifest, app-shell precache, cover-image runtime cache, "New version on the shelf – reload" prompt); CSP meta tag; `deploy-web.yml` publishing `main` to Pages.
+- **Delivers:** Vite + React 19 app with `base` per ADR-001; TanStack Router (hash history) with 3 destinations Room, Find, Play and Style as a sheet (desktop top bar + phone tab bar, dock with Table/Stack tabs, player bar / mini player; UX spec §2); Dexie DB v1 from the core schemas; Zustand stores (player, drag, current room/format); vite-plugin-pwa (manifest, app-shell precache, cover-image runtime cache, "New version on the shelf – reload" prompt); CSP meta tag; `deploy-web.yml` publishing `main` to Pages, **manual (`workflow_dispatch`) only** until Boris says otherwise.
 - **Tests:** Playwright loads `/true-library/` from a production build, navigates all tabs, reloads offline.
 - **Boris checks ★:** the empty room is live at the production URL and installs as an app on the phone.
 - **Needs:** Boris's OK before the first production deploy.
@@ -116,12 +131,12 @@ Spikes live on short-lived `spike/*` branches and are not merged into `main` (ex
 
 ### 7. Room screen
 
-- **Delivers:** wallpaper, shelf unit, the table of unshelved arrivals, turntable dock, per the prototypes and S4 changes; 500-sleeve performance budget (lazy images, `content-visibility: auto`).
+- **Delivers:** wallpaper, bookcase in Covers (default) / Spines / Flip bin layouts, the table and the Stack as room objects, turntable and sleeve stand, room search highlighting (UX spec §3–4); 500-sleeve performance budget (lazy images, `content-visibility: auto`).
 - **Tests:** E2E renders the room with a 500-record fixture; Lighthouse/first-paint check from cache.
 
 ### 8. Shelving
 
-- **Delivers:** create, rename, reorder and delete shelves (delete sends records back to the table, never deletes records); **remove a record from the library completely** (logic done in step 6, ADR-002 addendum; UI needs a confirm + undo, and a way to see and restore removed records); desktop drag with dnd-kit from table to shelf and within/between shelves; touch "Place" sheet + Reorder mode (per S3); keyboard path through the same sheet; undo for every shelve; every write goes to Dexie + change log in one transaction.
+- **Delivers:** create, rename, reorder and delete shelves (delete sends records back to the table, never deletes records); **remove a record from the library completely** (logic done in step 6, ADR-002 addendum; UI needs a confirm + undo, and a way to see and restore removed records); drag on mouse and touch (press-and-hold 330 ms, gap-based drop with dead zone, slow edge scroll, "after X · before Y" label) and the two-step Place sheet (shelf, then slot) per UX spec §5–8; removed list + Restore lives under Find → Saved on Spotify; verify press-and-hold on a real iOS Safari device; keyboard path through the same sheet; undo for every shelve; every write goes to Dexie + change log in one transaction.
 - **Tests:** core invariants re-checked after each E2E action; E2E "shelve 10 records by sheet, reorder, undo".
 - **Boris checks ★:** shelve a real evening's worth of albums on desktop and phone.
 
@@ -133,12 +148,12 @@ Spikes live on short-lived `spike/*` branches and are not merged into `main` (ex
 
 ### 10. Find (*parallel to 8–9*)
 
-- **Delivers:** search box over the local library (title, artist, year), filters (shelved / on the table / mixtapes), virtualised results (TanStack Virtual); each result can be placed or added to the Stack.
+- **Delivers:** Find has two tabs (UX spec §9): Search Spotify (results can only be added to the table) and Saved on Spotify (import progress, mixtapes, removed records with Restore). Local search lives in the room's "Find in my room" box (done in step 7).
 - **Tests:** unit tests on the search index; E2E search → place.
 
 ### 11. Style (*parallel to 8–10*)
 
-- **Delivers:** wallpaper picker (living room, home office, kitchen, late night, beach house); format switch showing vinyl as active and CD/cassette as "coming later"; stored on `room`.
+- **Delivers:** the Style sheet (UX spec §11): wallpaper (living room, home office, kitchen, late night, beach house), wood (walnut, oak, ash), format (vinyl active, CD/cassette "coming later"), side B pause toggle; stored on `room` (`wood` and `side_b_pause` added in migration 0002).
 - **Tests:** E2E switches wallpaper and survives reload.
 
 ### 12. Export

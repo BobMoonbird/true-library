@@ -1,0 +1,174 @@
+/* Room screen (UX spec §3), ported from prototypes/v2/index.html. */
+.room {
+  position: relative;
+  min-height: 100%;
+  padding: 22px 40px 150px;
+  --room-ink: var(--tl-room-ink);
+}
+.wall {
+  position: absolute;
+  inset: 0;
+  transition: background var(--tl-motion-wall);
+}
+.wall :global(.tl-floor) {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+}
+.head {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--room-ink);
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.head h1 {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: var(--tl-tracking-tight);
+  line-height: 1.05;
+}
+.sub {
+  font-size: 13px;
+  opacity: 0.75;
+  margin-top: 4px;
+}
+.tools {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.vseg {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  display: flex;
+  background: rgba(251, 248, 242, 0.92);
+  border-radius: var(--tl-radius-pill);
+  padding: 3px;
+  gap: 2px;
+  color: var(--tl-ink);
+}
+.vseg button {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 13px;
+  min-height: 36px;
+  border-radius: var(--tl-radius-pill);
+  color: var(--tl-ink-2);
+}
+.vseg button[aria-pressed="true"] {
+  background: var(--tl-ink);
+  color: var(--tl-paper);
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(251, 248, 242, 0.92);
+  border-radius: var(--tl-radius-pill);
+  padding: 0 6px 0 14px;
+  height: 42px;
+  width: min(340px, 100%);
+  color: var(--tl-ink);
+}
+.search input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 16px;
+  height: 100%;
+}
+.ghostBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 0 15px;
+  height: 42px;
+  border-radius: var(--tl-radius-pill);
+  background: rgba(251, 248, 242, 0.88);
+  color: var(--tl-ink);
+}
+.ghostBtn:hover {
+  background: #fff;
+}
+.inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 40px;
+  align-items: start;
+}
+.addShelf {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+}
+.phoneObjs {
+  display: none;
+}
+.empty {
+  position: relative;
+  z-index: 2;
+  max-width: 520px;
+  margin: 40px auto;
+  background: rgba(251, 248, 242, 0.94);
+  border-radius: 20px;
+  padding: 28px;
+  text-align: center;
+  box-shadow: var(--tl-shadow-card);
+}
+.empty h2 {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: var(--tl-tracking-tight);
+  margin-bottom: 8px;
+}
+.empty p {
+  color: var(--tl-ink-2);
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+@media (max-width: 899px) {
+  .room {
+    padding: 14px 12px 40px;
+  }
+  .head {
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+  .head h1 {
+    font-size: 26px;
+  }
+  .search {
+    width: 100%;
+  }
+  .inner {
+    display: block;
+  }
+  .addShelf {
+    padding: 0 4px;
+  }
+  .phoneObjs {
+    display: flex;
+    position: relative;
+    z-index: 2;
+    gap: 10px;
+    margin: 0 2px 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

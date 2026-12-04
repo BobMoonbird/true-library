@@ -6,6 +6,7 @@ import {
   formatSize,
   layout,
   letterSpacing,
+  mobileLayout,
   motion,
   radius,
   shadow,
@@ -47,7 +48,9 @@ export function buildTokensCss(): string {
     if (fmt !== 'vinyl') blocks.push(`[data-format='${fmt}'] {\n${decls('', sizes.desktop)}\n}`)
   }
   blocks.push(
-    `@media (max-width: 720px) {\n${Object.entries(formatSize)
+    `@media (max-width: ${layout['phone-max']}) {\n  :root {\n${decls('', mobileLayout, '    ')}\n  }\n${Object.entries(
+      formatSize,
+    )
       .map(([fmt, s]) => {
         const sel = fmt === 'vinyl' ? ':root' : `[data-format='${fmt}']`
         return `  ${sel} {\n${decls('', s.mobile, '    ')}\n  }`

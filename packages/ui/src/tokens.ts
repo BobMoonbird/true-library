@@ -1,8 +1,7 @@
-import type { Format, Wallpaper } from '@tl/core'
+import type { Format, Wallpaper, Wood } from '@tl/core'
 
 /**
- * Design tokens for True Library ("The Listening Room"), taken from prototypes/desktop.html and
- * prototypes/mobile.html (newest), with brass from design/boards/Main.dc.html.
+ * Design tokens for True Library ("The Listening Room"), taken from prototypes/v2/index.html (final MVP UX), with brass from design/boards/Main.dc.html.
  * src/tokens.css is generated from this file: run `pnpm --filter @tl/ui gen:css` after a change.
  */
 
@@ -21,8 +20,6 @@ export const color = {
   night: '#141210', // behind the app on dark surfaces
   'room-ink': '#1E1A16', // text on the wallpaper; light on dark walls
 } as const
-
-export type Wood = 'walnut' | 'oak' | 'ash'
 
 /** Shelf wood: base, highlight, shadow. Walnut is the default. */
 export const wood: Record<Wood, { wood: string; 'wood-hi': string; 'wood-lo': string }> = {
@@ -96,7 +93,15 @@ export const motion = {
 } as const
 
 /** Desktop app chrome (prototypes/desktop.html grid). */
-export const layout = { 'topbar-h': '56px', 'dock-h': '76px', 'min-w': '1100px' } as const
+export const layout = {
+  'topbar-h': '56px',
+  'playerbar-h': '72px',
+  'phone-max': '899px', // below this the phone layout applies (UX spec §2)
+  'cover-w': '128px', // face-out sleeve in the Covers layout
+} as const
+
+/** Overrides below the phone breakpoint. */
+export const mobileLayout = { 'topbar-h': '48px', 'cover-w': '104px' } as const
 
 /**
  * Record sizes per format. Format is a theme swap only (never a data change).
@@ -108,15 +113,15 @@ export const formatSize: Record<
 > = {
   vinyl: {
     desktop: { 'spine-h': '150px', 'face-w': '150px', 'face-h': '150px' },
-    mobile: { 'spine-h': '124px', 'face-w': '124px', 'face-h': '124px' },
+    mobile: { 'spine-h': '122px', 'face-w': '122px', 'face-h': '122px' },
   },
   cd: {
     desktop: { 'spine-h': '108px', 'face-w': '108px', 'face-h': '108px' },
-    mobile: { 'spine-h': '96px', 'face-w': '96px', 'face-h': '96px' },
+    mobile: { 'spine-h': '94px', 'face-w': '94px', 'face-h': '94px' },
   },
   cassette: {
     desktop: { 'spine-h': '92px', 'face-w': '62px', 'face-h': '92px' },
-    mobile: { 'spine-h': '84px', 'face-w': '56px', 'face-h': '84px' },
+    mobile: { 'spine-h': '82px', 'face-w': '56px', 'face-h': '82px' },
   },
 }
 

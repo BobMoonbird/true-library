@@ -1,0 +1,193 @@
+/* The three shelf layouts' record views (UX spec §3), ported from prototypes/v2. */
+.rec {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-x pan-y;
+  cursor: grab;
+  text-align: left;
+}
+
+/* Covers (default): face-out, caption below */
+.fc {
+  flex: none;
+  width: var(--tl-cover-w);
+  transition:
+    transform 0.18s,
+    opacity 0.2s;
+}
+.fc .art {
+  width: var(--tl-cover-w);
+  box-shadow: 0 10px 16px -8px rgba(0, 0, 0, 0.7);
+}
+@media (hover: hover) {
+  .fc:hover {
+    transform: translateY(-6px);
+  }
+}
+.fc .t {
+  color: #f4eee3;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-top: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.fc .a {
+  color: #cdbda8;
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fc.hit .art {
+  outline: 3px solid var(--tl-accent);
+  outline-offset: 3px;
+}
+
+/* Spines: dense */
+.spine {
+  flex: none;
+  width: var(--sw, 24px);
+  height: var(--tl-spine-h);
+  border-radius: 2px 2px 0 0;
+  writing-mode: vertical-rl;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0 8px;
+  overflow: hidden;
+  color: #f4eee3;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s,
+    opacity 0.2s;
+  box-shadow: var(--tl-shadow-spine-edge);
+  position: relative;
+}
+@media (hover: hover) {
+  .spine:hover {
+    transform: translateY(-12px);
+    box-shadow: var(--tl-shadow-spine-edge), var(--tl-shadow-lift);
+  }
+}
+.spine .t {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 70%;
+}
+.spine .a {
+  font-family: var(--tl-font-mono);
+  font-size: 8.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.75;
+  max-height: 28%;
+}
+.spine.mix {
+  background: #f1e8d6 !important;
+  color: #2a2620;
+}
+.spine.mix .t {
+  font-family: var(--tl-font-hand);
+  font-size: 16px;
+}
+.spine.mix::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: var(--tl-accent);
+  opacity: 0.8;
+}
+.spine.hit {
+  transform: translateY(-14px);
+  outline: 3px solid var(--tl-accent);
+}
+/* The first record of a Spines shelf stands face-out */
+.face {
+  flex: none;
+  width: var(--tl-face-w);
+  margin-right: 8px;
+  box-shadow: 4px 0 10px -2px rgba(0, 0, 0, 0.55);
+  transform: rotate(-1.5deg);
+  transform-origin: bottom left;
+  transition: transform 0.2s;
+}
+@media (hover: hover) {
+  .face:hover {
+    transform: rotate(-3deg) translateY(-4px);
+  }
+}
+
+/* Flip bin: overlapping, lift on hover */
+.bn {
+  flex: none;
+  width: var(--tl-cover-w);
+  margin-right: calc(var(--tl-cover-w) * -0.6);
+  position: relative;
+  transition:
+    transform 0.2s,
+    opacity 0.2s;
+  transform: rotate(-2deg);
+  transform-origin: bottom center;
+}
+.bn .art {
+  width: var(--tl-cover-w);
+  box-shadow: -8px 0 14px -6px rgba(0, 0, 0, 0.75);
+}
+.bn:last-child {
+  margin-right: 0;
+}
+@media (hover: hover) {
+  .bn:hover {
+    transform: translateY(-22px) rotate(0);
+    z-index: 5;
+  }
+}
+.bn.hit {
+  transform: translateY(-22px);
+  z-index: 4;
+}
+.bn.hit .art {
+  outline: 3px solid var(--tl-accent);
+  outline-offset: 2px;
+}
+
+.dim {
+  opacity: 0.18;
+}
+.gone {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+/* markers live on captions/spines, never on art */
+.mark {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+.playing {
+  background: var(--tl-accent);
+}
+.stacked {
+  background: #f4eee3;
+  box-shadow: 0 0 0 2px var(--tl-ink);
+}
+.spineMark {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  margin-left: -3.5px;
+}
