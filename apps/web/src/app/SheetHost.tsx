@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../data/db-instance'
+import { StyleSheet } from '../features/style/StyleSheet'
 import { type SheetState, useUi } from '../state/ui'
 import { Sheet } from '../ui/Sheet'
 
@@ -19,13 +20,7 @@ function SheetFor({ sheet, onClose }: { sheet: SheetState; onClose: () => void }
     case 'record':
       return <RecordSheetPlaceholder recordId={sheet.recordId} onClose={onClose} />
     case 'style':
-      return (
-        <Placeholder
-          title="Style"
-          onClose={onClose}
-          note="Wallpaper, furniture and format arrive in step 11."
-        />
-      )
+      return <StyleSheet onClose={onClose} />
     case 'shelf':
       return (
         <Placeholder
