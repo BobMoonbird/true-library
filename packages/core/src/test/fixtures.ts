@@ -11,6 +11,8 @@ export function room(over: Partial<Room> = {}): Room {
     name: 'Living room',
     wallpaper: 'living_room',
     format: 'vinyl',
+    wood: 'walnut',
+    side_b_pause: true,
     updated_at: T0,
     ...over,
   }

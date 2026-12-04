@@ -67,8 +67,9 @@
   --tl-motion-needle: 1.2s cubic-bezier(.4,.1,.2,1);
   --tl-motion-wall: .4s;
   --tl-topbar-h: 56px;
-  --tl-dock-h: 76px;
-  --tl-min-w: 1100px;
+  --tl-playerbar-h: 72px;
+  --tl-phone-max: 899px;
+  --tl-cover-w: 128px;
   --tl-spine-h: 150px;
   --tl-face-w: 150px;
   --tl-face-h: 150px;
@@ -98,21 +99,25 @@
   --tl-face-h: 92px;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 899px) {
   :root {
-    --tl-spine-h: 124px;
-    --tl-face-w: 124px;
-    --tl-face-h: 124px;
+    --tl-topbar-h: 48px;
+    --tl-cover-w: 104px;
+  }
+  :root {
+    --tl-spine-h: 122px;
+    --tl-face-w: 122px;
+    --tl-face-h: 122px;
   }
   [data-format='cd'] {
-    --tl-spine-h: 96px;
-    --tl-face-w: 96px;
-    --tl-face-h: 96px;
+    --tl-spine-h: 94px;
+    --tl-face-w: 94px;
+    --tl-face-h: 94px;
   }
   [data-format='cassette'] {
-    --tl-spine-h: 84px;
+    --tl-spine-h: 82px;
     --tl-face-w: 56px;
-    --tl-face-h: 84px;
+    --tl-face-h: 82px;
   }
 }
 

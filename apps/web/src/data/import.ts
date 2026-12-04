@@ -62,6 +62,8 @@ export async function ensureRoom(db: LibraryDB, ctx: WriteContext): Promise<Room
     name: 'Living room',
     wallpaper: 'living_room',
     format: 'vinyl',
+    wood: 'walnut',
+    side_b_pause: true,
     updated_at: ctx.now,
   }
   await writeRows(db, 'room', [{ before: null, after: room }], ctx)
