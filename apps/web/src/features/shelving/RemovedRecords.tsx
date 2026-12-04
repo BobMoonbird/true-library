@@ -18,8 +18,8 @@ export function RemovedRecords() {
   )
   if (!removed?.length) return null
   return (
-    <section className={s.removed} aria-labelledby="removed-h">
-      <h3 id="removed-h">Removed from your library</h3>
+    <section className={s.removed} aria-label="Removed from your library">
+      <h3 id="removed-h">Removed from your library · {removed.length}</h3>
       <p className="muted">Still saved on Spotify. Restore puts a record back on the table.</p>
       <ul>
         {removed.map((r) => (
