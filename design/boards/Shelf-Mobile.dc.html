@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shelves, mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#E8572A}a:hover{color:#F27A52}
+.cv{border-radius:3px;flex:none}
+.cv-a{background:radial-gradient(circle at 30% 35%,#F0B44C 0 22%,transparent 23%),#1F3A5F}
+.cv-b{background:linear-gradient(135deg,#E8572A 0 50%,#F2E8D5 50%)}
+.cv-c{background:repeating-linear-gradient(90deg,#2F7D78 0 7px,#1C4D4A 7px 14px)}
+.cv-d{background:radial-gradient(circle at 50% 50%,#111 0 30%,#E58BA6 31%)}
+.cv-e{background:linear-gradient(180deg,#3651C9 0 60%,#E3B23C 60%)}
+.cv-f{background:conic-gradient(from 45deg,#7C8A3A,#E3B23C,#E8572A,#7C8A3A)}
+.cv-g{background:radial-gradient(#1C1410 18%,transparent 20%) 0 0/9px 9px,#D9D2C3}
+.cv-h{background:linear-gradient(160deg,#4A2C5E,#C2577A)}
+.chips::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;overflow:hidden;font-family:'Bricolage Grotesque',system-ui,sans-serif;color:#1C1410;display:flex;flex-direction:column;background:{{wall}}">
+
+  <div style="margin:12px 12px 0;background:#F2E8D5;border-radius:18px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 18px rgba(0,0,0,.18)">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:24px;font-weight:800;letter-spacing:-.02em">True Library<span style="color:#E8572A">.</span></span>
+      <button type="button" aria-label="Search the library" style="width:44px;height:44px;border-radius:50%;border:none;background:#1C1410;color:#F2E8D5;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></button>
+    </div>
+    <div class="chips" style="display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:0 14px">
+      <sc-for list="{{rooms}}" as="r" hint-placeholder-count="5">
+        <button type="button" onClick="{{r.pick}}" style="flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid #1C1410;font-family:inherit;font-size:14px;font-weight:600;background:{{r.bg}};color:{{r.ink}}">{{r.name}}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:14px;padding:18px 0 0">
+    <sc-for list="{{shelves}}" as="s" hint-placeholder-count="3">
+      <div style="display:flex;flex-direction:column">
+        <div style="margin-left:16px;align-self:flex-start;background:#F2E8D5;border-radius:6px 6px 0 0;padding:4px 10px;display:flex;gap:8px;align-items:baseline">
+          <span style="font-weight:800;font-size:15px">{{s.name}}</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#5E4C3A">{{s.count}}</span>
+        </div>
+        <div style="display:flex;gap:8px;padding:6px 16px 0;align-items:flex-end">
+          <sc-for list="{{s.albums}}" as="a" hint-placeholder-count="4">
+            <sc-if value="{{a.bagged}}" hint-placeholder-val="{{false}}">
+              <div style="width:79px;height:79px;flex:none;border:2px dashed rgba(242,232,213,.7);border-radius:3px;box-sizing:border-box"></div>
+            </sc-if>
+            <sc-if value="{{a.onShelf}}" hint-placeholder-val="{{true}}">
+              <div class="cv {{a.cls}}" style="width:79px;height:79px"></div>
+            </sc-if>
+          </sc-for>
+        </div>
+        <div style="height:9px;background:{{plank}}"></div>
+        <div style="background:{{lip}};height:16px"></div>
+      </div>
+    </sc-for>
+
+    <button type="button" style="margin:2px 16px 0;min-height:48px;border:none;border-radius:12px;background:#F2E8D5;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-family:inherit;color:#1C1410">
+      <span style="display:flex;align-items:center;gap:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18l-2 11H5z"></path><path d="M7 9V5h10v4"></path></svg><span style="font-weight:800;font-size:16px">New arrivals crate</span></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600">12 TO SHELVE</span>
+    </button>
+  </div>
+
+  <div style="margin-top:auto;padding:0 12px 14px;display:flex;flex-direction:column;align-items:center">
+    <div style="width:110px;height:28px;border:7px solid #D9CBB3;border-bottom:none;border-radius:55px 55px 0 0;box-sizing:border-box"></div>
+    <div style="width:100%;box-sizing:border-box;background:#D9CBB3;border-radius:8px 8px 22px 22px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 -4px 20px rgba(0,0,0,.2)">
+      <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:0">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:#5E4C3A">PACKING · 4 ALBUMS</span>
+        <span style="font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Weekend at the coast</span>
+        <div style="display:flex;gap:4px"><div class="cv cv-b" style="width:28px;height:28px"></div><div class="cv cv-d" style="width:28px;height:28px"></div><div class="cv cv-g" style="width:28px;height:28px"></div><div class="cv cv-f" style="width:28px;height:28px"></div></div>
+      </div>
+      <a href="Turntable-Mobile.dc.html" aria-label="Play bag" style="width:60px;height:60px;border-radius:50%;background:#E8572A;display:flex;align-items:center;justify-content:center;flex:none;color:#1C1410"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"room":{"editor":"enum","options":["living","office","kitchen","night","beach"],"default":"living"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { room: null };
+  }
+  renderVals() {
+    const ROOMS = {
+      living: { name: 'Living room', wall: 'radial-gradient(ellipse 70% 30% at 15% 6%,rgba(255,196,120,.55),transparent 70%),repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 34px),linear-gradient(180deg,#9A5236,#6E3826)', plank: '#3B2416', lip: '#A06A3F', lipInk: '#1C1410' },
+      office: { name: 'Office', wall: 'repeating-linear-gradient(180deg,rgba(255,255,236,.22) 0 12px,transparent 12px 22px) 92% 20%/44% 30% no-repeat,radial-gradient(ellipse 60% 35% at 80% 25%,rgba(255,250,220,.35),transparent 70%),linear-gradient(180deg,#93A88D,#6F8569)', plank: '#B89E74', lip: '#E7DCC6', lipInk: '#1C1410' },
+      kitchen: { name: 'Kitchen', wall: 'radial-gradient(ellipse 70% 30% at 70% 4%,rgba(255,214,120,.45),transparent 70%),repeating-linear-gradient(180deg,#D3CBBE 0 2px,transparent 2px 30px),repeating-linear-gradient(90deg,#D3CBBE 0 2px,transparent 2px 60px),#EEE9E0', plank: '#3F5C4D', lip: '#6F9480', lipInk: '#1C1410' },
+      night: { name: 'Late night', wall: 'radial-gradient(circle at 14% 22%,rgba(255,150,80,.55) 0 3px,transparent 4px),radial-gradient(circle at 72% 16%,rgba(255,120,170,.5) 0 4px,transparent 5px),radial-gradient(circle at 86% 46%,rgba(255,200,110,.5) 0 3px,transparent 4px),radial-gradient(circle at 34% 64%,rgba(120,170,255,.45) 0 3px,transparent 4px),radial-gradient(ellipse 80% 40% at 50% 0%,rgba(90,70,160,.45),transparent 70%),linear-gradient(180deg,#1B2140,#0F1324)', plank: '#000000', lip: '#24242A', lipInk: '#F2E8D5' },
+      beach: { name: 'Beach house', wall: 'repeating-linear-gradient(180deg,rgba(255,255,255,.2) 0 2px,transparent 2px 26px),linear-gradient(180deg,#CFE3E6 0 55%,#E9D9B8 100%)', plank: '#A48B62', lip: '#D8C6A0', lipInk: '#1C1410' }
+    };
+    const key = this.state.room ?? this.props.room ?? 'living';
+    const room = ROOMS[key] ?? ROOMS.living;
+    const rooms = Object.keys(ROOMS).map((k) => ({
+      name: ROOMS[k].name,
+      bg: k === key ? '#1C1410' : 'transparent',
+      ink: k === key ? '#F2E8D5' : '#1C1410',
+      pick: () => this.setState({ room: k })
+    }));
+    const al = (cls, cat, dots, bagged) => ({ cls, cat, dots, bagged: !!bagged, onShelf: !bagged });
+    const shelves = [
+      { name: 'Jazz', count: '24', albums: [al('cv-a', 'JAZ-01', ['#2F7D78']), al('cv-c', 'JAZ-02', []), al('cv-g', 'JAZ-03', ['#3651C9', '#E3B23C']), al('cv-b', 'JAZ-04', [], true)] },
+      { name: 'Soul & funk', count: '18', albums: [al('cv-e', 'SOU-01', ['#E58BA6']), al('cv-d', 'SOU-02', [], true), al('cv-h', 'SOU-03', ['#E58BA6']), al('cv-f', 'SOU-04', ['#7C8A3A'])] },
+      { name: 'Ambient · deep work', count: '31', albums: [al('cv-c', 'AMB-01', ['#2F7D78']), al('cv-g', 'AMB-02', ['#2F7D78']), al('cv-a', 'AMB-03', []), al('cv-e', 'AMB-04', ['#3651C9'])] }
+    ];
+    return { rooms, shelves, wall: room.wall, plank: room.plank, lip: room.lip, lipInk: room.lipInk };
+  }
+}
+</script>
+</body>
+</html>

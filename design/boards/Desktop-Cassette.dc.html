@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The room, desktop, cassette</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#E8572A}a:hover{color:#F27A52}
+.cv{border-radius:3px;flex:none}
+.cv-a{background:radial-gradient(circle at 30% 35%,#F0B44C 0 22%,transparent 23%),#1F3A5F}
+.cv-b{background:linear-gradient(135deg,#E8572A 0 50%,#F2E8D5 50%)}
+.cv-c{background:repeating-linear-gradient(90deg,#2F7D78 0 8px,#1C4D4A 8px 16px)}
+.cv-d{background:radial-gradient(circle at 50% 50%,#111 0 30%,#E58BA6 31%)}
+.cv-e{background:linear-gradient(180deg,#3651C9 0 60%,#E3B23C 60%)}
+.cv-f{background:conic-gradient(from 45deg,#7C8A3A,#E3B23C,#E8572A,#7C8A3A)}
+.cv-g{background:radial-gradient(#1C1410 18%,transparent 20%) 0 0/10px 10px,#D9D2C3}
+.cv-h{background:linear-gradient(160deg,#4A2C5E,#C2577A)}
+.seam{position:relative;width:16px;height:104px;flex:none;cursor:pointer}
+.seam-line{position:absolute;left:7px;top:22px;bottom:0;width:2px;border-radius:1px;background:#E8572A;opacity:0;transform:scaleY(.4);transform-origin:bottom;transition:opacity .15s,transform .2s}
+.seam-plus{position:absolute;left:-6px;top:-6px;width:28px;height:28px;border-radius:50%;border:none;padding:0;background:#E8572A;color:#1C1410;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.6);transition:opacity .15s,transform .2s;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.seam:hover .seam-line,.seam:focus-within .seam-line,.seam.open .seam-line{opacity:1;transform:scaleY(1)}
+.seam:hover .seam-plus,.seam:focus-within .seam-plus,.seam.open .seam-plus{opacity:1;transform:scale(1)}
+.seam-menu{position:absolute;left:24px;top:-8px;display:flex;gap:4px;background:#F2E8D5;border-radius:999px;padding:4px;box-shadow:0 8px 20px rgba(0,0,0,.35);z-index:2;white-space:nowrap}
+.seam-menu button{min-height:32px;padding:0 12px 0 8px;border:none;border-radius:999px;background:transparent;color:#1C1410;font-family:inherit;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.seam-menu button:hover{background:#E3D5BC}
+.seam.tight{width:6px}
+.seam.tight .seam-line{left:2px}
+.seam.tight .seam-plus{left:-11px}
+.seg{display:flex;background:#F2E8D5;border-radius:999px;padding:3px;gap:2px}
+.seg button{min-height:34px;padding:0 14px;border:none;border-radius:999px;background:transparent;color:#1C1410;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.seg button.on{background:#1C1410;color:#F2E8D5}
+.key{flex:1;min-height:52px;border:none;border-radius:6px 6px 10px 10px;background:linear-gradient(180deg,#5A524A,#3A332C);color:#F2E8D5;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -5px 0 rgba(0,0,0,.35);cursor:pointer}
+.key.on{background:linear-gradient(180deg,#F27A52,#E8572A);color:#1C1410;box-shadow:inset 0 -2px 0 rgba(0,0,0,.35);transform:translateY(3px)}
+.cdbtn{width:46px;height:46px;border-radius:50%;border:1.5px solid #1C1410;background:transparent;color:#1C1410;display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+</style>
+</helmet>
+<div style="width:1440px;height:900px;box-sizing:border-box;overflow:hidden;position:relative;font-family:'Bricolage Grotesque',system-ui,sans-serif;color:#1C1410;background:{{wall}}">
+
+  <div style="position:absolute;left:0;right:0;bottom:0;height:140px;background:{{floor}};box-shadow:inset 0 6px 0 rgba(0,0,0,.18)"></div>
+
+  <header style="position:absolute;left:20px;right:20px;top:18px;background:#F2E8D5;border-radius:18px;padding:12px 18px;display:flex;align-items:center;gap:24px;box-shadow:0 6px 18px rgba(0,0,0,.18)">
+    <span style="font-size:26px;font-weight:800;letter-spacing:-.02em;flex:none">True Library<span style="color:#E8572A">.</span></span>
+    <label style="flex:1;max-width:420px;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #1C1410;border-radius:999px;padding:0 14px;min-height:44px;box-sizing:border-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+      <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search the library</span>
+      <input type="search" placeholder="Artist, album, song…" style="border:none;outline:none;background:transparent;font-family:inherit;font-size:15px;flex:1;color:#1C1410">
+    </label>
+    <nav aria-label="Room" style="display:flex;gap:6px;margin-left:auto">
+      <sc-for list="{{rooms}}" as="r" hint-placeholder-count="5">
+        <button type="button" onClick="{{r.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #1C1410;font-family:inherit;font-size:14px;font-weight:600;background:{{r.bg}};color:{{r.ink}}">{{r.name}}</button>
+      </sc-for>
+    </nav>
+  </header>
+
+  <section aria-label="Shelving unit" style="position:absolute;left:40px;top:120px;width:880px;height:620px;box-sizing:border-box;background:{{plank}};border-radius:10px;padding:0 12px 12px;box-shadow:0 18px 40px rgba(0,0,0,.3);display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 4px 0;gap:12px">
+      <div style="display:flex;gap:10px;align-items:center"><span style="background:#F2E8D5;border-radius:999px;padding:8px 12px;font-weight:800;font-size:14px">{{shelfCount}} shelves</span><div class="seg" role="group" aria-label="Shelf view"><button type="button" class="{{faceClass}}" onClick="{{showFaces}}">Cases</button><button type="button" class="{{spineClass}}" onClick="{{showSpines}}">Spines</button></div></div>
+      <button type="button" onClick="{{addShelf}}" style="min-height:40px;padding:0 16px;border:none;border-radius:999px;background:#F2E8D5;color:#1C1410;font-family:inherit;font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add shelf</button>
+    </div>
+    <div ref="{{scrollRef}}" style="flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain">
+      <sc-for list="{{shelves}}" as="s" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;background:rgba(0,0,0,.28);margin-top:12px;border-radius:4px 4px 0 0;position:relative">
+          <div style="display:flex;padding:46px 16px 0;align-items:flex-end;overflow-x:auto">
+            <div style="width:30px;height:104px;flex:none;background:#F2E8D5;border-radius:5px 5px 0 0;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:flex-start;padding-top:8px;box-sizing:border-box;font-weight:800;font-size:13px">{{s.name}}</div>
+            <sc-for list="{{s.items}}" as="it" hint-placeholder-count="8">
+              <sc-if value="{{it.isSeam}}" hint-placeholder-val="{{false}}">
+                <div class="{{it.seamClass}}" onMouseLeave="{{it.close}}">
+                  <span class="seam-line" aria-hidden="true"></span>
+                  <button type="button" class="seam-plus" onClick="{{it.open}}" aria-label="Insert here"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+                  <sc-if value="{{it.menuOpen}}" hint-placeholder-val="{{false}}">
+                    <div class="seam-menu">
+                      <button type="button" onClick="{{it.addAlbum}}"><span style="width:22px;height:14px;border-radius:2px;background:#3A332C;display:inline-flex;align-items:center;justify-content:space-around;padding:0 3px;box-sizing:border-box"><span style="width:5px;height:5px;border-radius:50%;background:#F2E8D5"></span><span style="width:5px;height:5px;border-radius:50%;background:#F2E8D5"></span></span>Album</button>
+                      <button type="button" onClick="{{it.addCard}}"><span style="width:8px;height:18px;border-radius:2px 2px 0 0;background:#E3B23C;display:inline-block;margin:0 5px"></span>Divider card</button>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{it.isDivider}}" hint-placeholder-val="{{false}}">
+                <div style="width:24px;height:100px;flex:none;background:#E3B23C;border-radius:5px 5px 0 0;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:flex-start;padding-top:8px;box-sizing:border-box;font-weight:800;font-size:12px;color:#1C1410">{{it.label}}</div>
+              </sc-if>
+              <sc-if value="{{it.isOut}}" hint-placeholder-val="{{false}}">
+                <div style="width:{{it.outW}};height:{{it.outH}};flex:none;border:2px dashed rgba(242,232,213,.6);border-radius:3px;box-sizing:border-box"></div>
+              </sc-if>
+              <sc-if value="{{it.isFace}}" hint-placeholder-val="{{true}}">
+                <div style="width:152px;height:74px;flex:none;display:flex;gap:6px;background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.5);border-radius:4px;padding:6px;box-sizing:border-box"><div class="cv {{it.cls}}" style="width:60px;height:60px"></div><div style="flex:1;min-width:0;background:#F2E8D5;border-radius:2px;padding:5px 6px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;background-image:repeating-linear-gradient(180deg,transparent 0 13px,rgba(28,20,16,.12) 13px 14px)"><span style="font-size:11px;font-weight:800;line-height:1.15;color:#1C1410">{{it.t}}</span><span style="font-size:10.5px;color:#4A3A2C;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{it.ar}}</span></div></div>
+              </sc-if>
+              <sc-if value="{{it.isSpine}}" hint-placeholder-val="{{false}}">
+                <div style="width:20px;height:100px;flex:none;background:{{it.spine}};border-radius:2px;display:flex;flex-direction:column;align-items:center;padding:4px 0;box-sizing:border-box;box-shadow:inset -3px 0 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(0,0,0,.2)"><div style="flex:1;width:14px;background:#F2E8D5;border-radius:1px;writing-mode:vertical-rl;font-size:10.5px;font-weight:700;color:#1C1410;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap">{{it.t}}</div></div>
+              </sc-if>
+            </sc-for>
+            <sc-if value="{{s.empty}}" hint-placeholder-val="{{false}}">
+              <div style="height:74px;flex:1;min-width:300px;border:2px dashed rgba(242,232,213,.35);border-radius:4px"></div>
+            </sc-if>
+          </div>
+          <div style="background:{{lip}};height:18px"></div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section aria-label="Tape deck" style="position:absolute;left:960px;top:124px;width:440px;background:linear-gradient(180deg,#2E2925,#1F1B18);border-radius:18px;padding:20px;box-sizing:border-box;color:#F2E8D5;box-shadow:0 18px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:14px">
+    <div style="background:#0E0C0A;border-radius:10px;padding:12px;box-shadow:inset 0 2px 8px rgba(0,0,0,.8)">
+      <div style="background:#3A332C;border-radius:8px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;position:relative">
+        <div style="background:#F2E8D5;color:#1C1410;border-radius:3px;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;background-image:repeating-linear-gradient(180deg,transparent 0 11px,rgba(28,20,16,.12) 11px 12px)"><span style="font-weight:800;font-size:13px">Harbour Lights · Low Tide Choir</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;background:#E8572A;padding:0 5px;border-radius:2px">A</span></div>
+        <div style="align-self:center;width:260px;height:62px;border-radius:31px;background:#1A1714;display:flex;align-items:center;justify-content:space-between;padding:0 14px;box-sizing:border-box;position:relative">
+          <div style="width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#F2E8D5 0 6px,#2A2A2A 7px 12px,#5E4C3A 13px 21px,#1A1714 22px)"></div>
+          <div style="position:absolute;left:70px;right:70px;top:24px;height:14px;background:#5E4C3A;border-radius:2px;opacity:.85"></div>
+          <div style="width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#F2E8D5 0 6px,#2A2A2A 7px 12px,#5E4C3A 13px 16px,#1A1714 17px)"></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:4px" aria-hidden="true">
+      <div style="display:flex;gap:3px;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;width:14px;color:#D9CBB3">L</span><span style="flex:1;height:8px;background:#7C8A3A;border-radius:1px"></span><span style="flex:1;height:8px;background:#7C8A3A;border-radius:1px"></span><span style="flex:1;height:8px;background:#7C8A3A;border-radius:1px"></span><span style="flex:1;height:8px;background:#7C8A3A;border-radius:1px"></span><span style="flex:1;height:8px;background:#E3B23C;border-radius:1px"></span><span style="flex:1;height:8px;background:#E3B23C;border-radius:1px"></span><span style="flex:1;height:8px;background:#4A433B;border-radius:1px"></span><span style="flex:1;height:8px;background:#4A433B;border-radius:1px"></span></div>
+      <div style="display:flex;gap:3px;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;width:14px;color:#D9CBB3">R</span><span style="flex:1;height:8px;background:#7C8A3A;border-radius:1px"></span><span style="flex:1;height:8px;background:#7C8A3A;border-radius:1px"></span><span style="flex:1;height:8px;background:#7C8A3A;border-radius:1px"></span><span style="flex:1;height:8px;background:#7C8A3A;border-radius:1px"></span><span style="flex:1;height:8px;background:#E3B23C;border-radius:1px"></span><span style="flex:1;height:8px;background:#4A433B;border-radius:1px"></span><span style="flex:1;height:8px;background:#4A433B;border-radius:1px"></span><span style="flex:1;height:8px;background:#4A433B;border-radius:1px"></span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:3px">
+      <span style="font-weight:800;font-size:20px">Salt on the Window</span>
+      <span style="font-size:15px">Low Tide Choir</span>
+      <span style="font-size:14px;color:#D9CBB3">Harbour Lights · 1978 <span style="margin-left:4px;font-family:'JetBrains Mono',monospace;font-size:11px;border:1px solid #D9CBB3;border-radius:3px;padding:0 4px">2019 REMASTER</span></span>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button type="button" class="key" aria-label="Rewind"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 6v12L3 12zM21 6v12l-8-6z"></path></svg></button>
+      <button type="button" class="key on" aria-label="Playing"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button>
+      <button type="button" class="key" aria-label="Fast forward"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 6v12l8-6zM3 6v12l8-6z"></path></svg></button>
+      <button type="button" class="key" aria-label="Stop"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12"></rect></svg></button>
+      <button type="button" class="key" aria-label="Flip to side B"><span style="font-family:'JetBrains Mono',monospace;font-weight:600;font-size:14px">A/B</span></button>
+    </div>
+  </section>
+
+  <section aria-label="Bag" style="position: absolute; left: 960px; top: 560px; width: 440px; display: flex; flex-direction: column; align-items: center; height: 192px">
+    <div style="width:120px;height:32px;border:8px solid #D9CBB3;border-bottom:none;border-radius:60px 60px 0 0;box-sizing:border-box"></div>
+    <div style="width: 100%; box-sizing: border-box; background: #D9CBB3; border-radius: 8px 8px 24px 24px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 14px 30px rgba(0,0,0,.3); height: 141px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:800;font-size:20px">Weekend at the coast</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:#5E4C3A">4 ALBUMS + 1 BAG</span></div>
+      <div style="display:flex;gap:6px"><div class="cv cv-b" style="width:52px;height:52px;outline:3px solid #E8572A;outline-offset:2px"></div><div class="cv cv-d" style="width:52px;height:52px"></div><div class="cv cv-g" style="width:52px;height:52px"></div><div style="width:52px;height:52px;border-radius:4px;background:#1C1410;color:#F2E8D5;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1">Road<br>trip</div><div class="cv cv-f" style="width:52px;height:52px"></div></div>    </div>
+  </section>
+
+  <button type="button" style="position:absolute;left:60px;bottom:28px;width:340px;height:118px;border:none;padding:0;background:transparent;font-family:inherit;text-align:left">
+    <span style="position:absolute;left:20px;top:14px;display:flex;gap:5px" aria-hidden="true"><span style="display:block;width:20px;height:66px;background:#E58BA6;border-radius:2px"></span><span style="display:block;width:20px;height:66px;background:#2F7D78;border-radius:2px"></span><span style="display:block;width:20px;height:66px;background:#E3B23C;border-radius:2px"></span><span style="display:block;width:20px;height:66px;background:#3651C9;border-radius:2px"></span><span style="display:block;width:20px;height:66px;background:#F2E8D5;border-radius:2px"></span><span style="display:block;width:20px;height:66px;background:#7C8A3A;border-radius:2px"></span><span style="display:block;width:20px;height:66px;background:#C2577A;border-radius:2px"></span></span>
+    <span style="position:absolute;left:0;right:0;bottom:0;height:80px;background:repeating-linear-gradient(180deg,#B98552 0 22px,#8C5E35 22px 26px);border-radius:6px;display:flex;align-items:center;justify-content:center">
+      <span style="background:#F2E8D5;color:#1C1410;border-radius:6px;padding:6px 12px;display:flex;flex-direction:column;align-items:center"><span style="font-weight:800;font-size:16px">New arrivals</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600">12 TO SHELVE</span></span>
+    </span>
+  </button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"room":{"editor":"enum","options":["living","office","kitchen","night","beach"],"default":"living"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const A = (cls) => ({ k: 'a', cls }), O = () => ({ k: 'o' }), D = (label) => ({ k: 'd', label });
+    this.state = {
+      room: null,
+      openSeam: null,
+      view: 'faces',
+      shelves: [
+        { name: 'NOSTALGY', items: [A('cv-a'), A('cv-c'), A('cv-g'), O(), D('80s'), A('cv-e'), A('cv-h'), A('cv-f'), A('cv-d')] },
+        { name: 'SOUL', items: [A('cv-e'), O(), A('cv-h'), O(), A('cv-a'), A('cv-b'), A('cv-c'), A('cv-g')] },
+        { name: 'SUNDAY MORNING', items: [A('cv-c'), O(), A('cv-a'), A('cv-e'), A('cv-h'), A('cv-d'), A('cv-b'), A('cv-f')] },
+        { name: 'LATE NIGHT', items: [A('cv-h'), A('cv-d'), A('cv-a'), D('DUB'), A('cv-c'), A('cv-g'), A('cv-e')] },
+        { name: 'ROAD', items: [A('cv-f'), A('cv-b'), A('cv-e'), A('cv-a'), A('cv-c')] }
+      ]
+    };
+  }
+  insertAt(si, at, kind) {
+    const fresh = ['cv-b', 'cv-d', 'cv-g', 'cv-f', 'cv-a', 'cv-h'];
+    this.added = (this.added || 0) + 1;
+    const item = kind === 'd' ? { k: 'd', label: 'NEW ' + this.added } : { k: 'a', cls: fresh[this.added % fresh.length] };
+    const shelves = this.state.shelves.map((sh, i) => {
+      if (i !== si) return sh;
+      const items = sh.items.slice();
+      items.splice(at, 0, item);
+      return { ...sh, items };
+    });
+    this.setState({ shelves, openSeam: null });
+  }
+  componentDidUpdate() {
+    if (this.scrollToEnd && this.scroller) {
+      this.scroller.scrollTop = this.scroller.scrollHeight;
+      this.scrollToEnd = false;
+    }
+  }
+  renderVals() {
+    const ROOMS = {
+      living: { name: 'Living room', wall: 'radial-gradient(ellipse 40% 45% at 75% 8%,rgba(255,196,120,.5),transparent 70%),repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 34px),linear-gradient(180deg,#9A5236,#6E3826)', plank: '#3B2416', lip: '#A06A3F', lipInk: '#1C1410', floor: '#4A2E1C' },
+      office: { name: 'Office', wall: 'repeating-linear-gradient(180deg,rgba(255,255,236,.22) 0 14px,transparent 14px 26px) 96% 22%/26% 46% no-repeat,radial-gradient(ellipse 40% 45% at 85% 30%,rgba(255,250,220,.35),transparent 70%),linear-gradient(180deg,#93A88D,#6F8569)', plank: '#B89E74', lip: '#E7DCC6', lipInk: '#1C1410', floor: '#B9A587' },
+      kitchen: { name: 'Kitchen', wall: 'radial-gradient(ellipse 45% 35% at 70% 4%,rgba(255,214,120,.45),transparent 70%),repeating-linear-gradient(180deg,#D3CBBE 0 2px,transparent 2px 32px),repeating-linear-gradient(90deg,#D3CBBE 0 2px,transparent 2px 64px),#EEE9E0', plank: '#3F5C4D', lip: '#6F9480', lipInk: '#1C1410', floor: '#B0634A' },
+      night: { name: 'Late night', wall: 'radial-gradient(circle at 8% 12%,rgba(255,150,80,.55) 0 4px,transparent 5px),radial-gradient(circle at 68% 10%,rgba(255,120,170,.5) 0 5px,transparent 6px),radial-gradient(circle at 94% 60%,rgba(255,200,110,.5) 0 4px,transparent 5px),radial-gradient(circle at 30% 82%,rgba(120,170,255,.45) 0 4px,transparent 5px),radial-gradient(ellipse 70% 40% at 50% 0%,rgba(90,70,160,.45),transparent 70%),linear-gradient(180deg,#1B2140,#0F1324)', plank: '#000000', lip: '#24242A', lipInk: '#F2E8D5', floor: '#0A0A0E' },
+      beach: { name: 'Beach house', wall: 'repeating-linear-gradient(180deg,rgba(255,255,255,.2) 0 2px,transparent 2px 28px),linear-gradient(180deg,#CFE3E6 0 55%,#E9D9B8 100%)', plank: '#A48B62', lip: '#D8C6A0', lipInk: '#1C1410', floor: '#D9C6A0' }
+    };
+    const key = this.state.room ?? this.props.room ?? 'living';
+    const room = ROOMS[key] ?? ROOMS.living;
+    const rooms = Object.keys(ROOMS).map((k) => ({
+      name: ROOMS[k].name,
+      bg: k === key ? '#1C1410' : 'transparent',
+      ink: k === key ? '#F2E8D5' : '#1C1410',
+      pick: () => this.setState({ room: k })
+    }));
+    const open = this.state.openSeam;
+    const spines = this.state.view === 'spines';
+    const META = {
+      'cv-a': { t: 'Blue Hour Radio', ar: 'Mara Okafor', sp: '#1F3A5F', ink: '#F2E8D5' },
+      'cv-b': { t: 'Harbour Lights', ar: 'Low Tide Choir', sp: '#E8572A', ink: '#1C1410' },
+      'cv-c': { t: 'Green Line', ar: 'The Transit Players', sp: '#2F7D78', ink: '#F2E8D5' },
+      'cv-d': { t: 'Paper Moons', ar: 'Odette & the Lanterns', sp: '#E58BA6', ink: '#1C1410' },
+      'cv-e': { t: 'Second Summer', ar: 'Kasimir Hale', sp: '#3651C9', ink: '#F2E8D5' },
+      'cv-f': { t: 'Fieldwork', ar: 'Dunes Ensemble', sp: '#7C8A3A', ink: '#F2E8D5' },
+      'cv-g': { t: 'Static Bloom', ar: 'Mirela Sand', sp: '#D9D2C3', ink: '#1C1410' },
+      'cv-h': { t: 'Velvet Hours', ar: 'Nightjar', sp: '#4A2C5E', ink: '#F2E8D5' }
+    };
+    const shelves = this.state.shelves.map((sh, si) => {
+      const seam = (at) => {
+        const isOpen = !!open && open.si === si && open.at === at;
+        return {
+          isSeam: true, menuOpen: isOpen,
+          seamClass: 'seam' + (spines ? ' tight' : '') + (isOpen ? ' open' : ''),
+          open: () => this.setState({ openSeam: isOpen ? null : { si, at } }),
+          close: () => { if (isOpen) this.setState({ openSeam: null }); },
+          addAlbum: () => this.insertAt(si, at, 'a'),
+          addCard: () => this.insertAt(si, at, 'd')
+        };
+      };
+      const items = [seam(0)];
+      sh.items.forEach((it, ii) => {
+        const meta = META[it.cls] || {};
+        items.push({ isFace: it.k === 'a' && !spines, isSpine: it.k === 'a' && spines, isOut: it.k === 'o', isDivider: it.k === 'd', cls: it.cls, label: it.label, t: meta.t, ar: meta.ar, spine: meta.sp, spineInk: meta.ink, outW: (spines ? 20 : 152) + 'px', outH: (spines ? 100 : 74) + 'px' });
+        items.push(seam(ii + 1));
+      });
+      return { name: sh.name, items, empty: sh.items.length === 0 };
+    });
+    const shelfCount = this.state.shelves.length;
+    const addShelf = () => {
+      this.scrollToEnd = true;
+      this.setState({ shelves: [...this.state.shelves, { name: 'NEW SHELF ' + (this.state.shelves.length + 1), items: [] }], openSeam: null });
+    };
+    const scrollRef = (el) => { this.scroller = el; };
+    const showFaces = () => this.setState({ view: 'faces', openSeam: null });
+    const showSpines = () => this.setState({ view: 'spines', openSeam: null });
+    return { rooms, shelves, shelfCount, addShelf, scrollRef, showFaces, showSpines, faceClass: spines ? '' : 'on', spineClass: spines ? 'on' : '', wall: room.wall, plank: room.plank, lip: room.lip, lipInk: room.lipInk, floor: room.floor };
+  }
+}
+</script>
+</body>
+</html>
