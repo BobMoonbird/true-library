@@ -57,6 +57,17 @@ describe('first import', () => {
     expect(validateLibrary(await snapshot(db))).toEqual([])
   })
 
+  test('select picks which new arrivals land on the table; the rest stay out', async () => {
+    const db = freshDb()
+    const { source } = fakeSource([album('a2', 2), album('a1', 1)], [playlist('p1')])
+    const res = await importLibrary(db, source, ctx(T), {
+      mode: 'full',
+      select: (s) => s.id === 'spotify:album:a1',
+    })
+    expect(res.added).toBe(1)
+    expect(await tableIds(db)).toEqual(['spotify:album:a1'])
+  })
+
   test('writes one outbox entry per new row (for M2 sync)', async () => {
     const db = freshDb()
     await importLibrary(db, fakeSource([album('a1', 1)], []).source, ctx(T))

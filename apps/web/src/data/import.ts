@@ -81,7 +81,15 @@ export async function importLibrary(
   db: LibraryDB,
   source: ImportSource,
   ctx: WriteContext,
-  opts: { mode?: ImportMode; onProgress?: (p: ImportProgress) => void } = {},
+  opts: {
+    mode?: ImportMode
+    onProgress?: (p: ImportProgress) => void
+    /**
+     * Which new arrivals to put on the table (Find → Saved on Spotify lets the user pick).
+     * Defaults to all of them. Known records are refreshed or ghosted either way.
+     */
+    select?: (src: SourceFields) => boolean
+  } = {},
 ): Promise<ImportResult> {
   const mode = opts.mode ?? (await chooseMode(db, ctx.now))
   const known = new Map((await db.records.toArray()).map((r) => [r.id, r]))
@@ -126,7 +134,7 @@ export async function importLibrary(
     // New arrivals: never seen before, or removed by the user and then saved again in Spotify.
     const arrivals = fetched.filter((s) => {
       const r = known.get(s.id)
-      return !r || resavedAfterRemoval(r, s)
+      return (!r || resavedAfterRemoval(r, s)) && (opts.select?.(s) ?? true)
     })
     if (arrivals.length) {
       const table = [...known.values()]
