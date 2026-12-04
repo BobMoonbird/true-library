@@ -45,8 +45,7 @@ test('search Spotify: library hits link to their place, new ones go on the table
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Room' }).click()
   await counts(page, '25 records · 4 shelves · 5 on the table')
 
-  // Saved in (demo) Spotify too, so a resync keeps it.
-  await page.reload()
+  // Saved in (demo) Spotify too, so a resync keeps it. (No reload: the URL still has ?demo=reset.)
   await page.goto('./#/find?tab=saved')
   await expect(page.locator('[data-saved="spotify:album:demoxkida"]')).toContainText('in library')
 })
