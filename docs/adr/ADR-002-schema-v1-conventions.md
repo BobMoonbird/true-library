@@ -23,11 +23,10 @@ Schema v1 is defined once in `packages/core/src/schema.ts` (zod) and used by Dex
 - `validateLibrary()` in core checks the structural rules (one place per record, no dangling refs, no stack cycles); tests run it after every operation.
 - Renaming a column later means a Dexie version bump and a D1 migration, as usual.
 
-<<<<<<< HEAD
 ## Addendum (step 13): server tables
 
 On D1 every per-user table also has `user_id` and is keyed by `(user_id, id)`, because imported record ids are Spotify URIs and are the same for every user. `catalog_record` is a shared MusicBrainz cache keyed by `upc`. `user.rev` holds the latest change-log revision per user. A test checks that the migration has a column for every field of every core schema.
-=======
+
 ## Addendum: removing a record completely (Boris, 2026-12-04)
 
 `record.status` gains a third value, `removed`. Removing a record takes it off its shelf or the table and out of every stack, and hides it everywhere. The row stays as a tombstone, so:
@@ -39,4 +38,3 @@ On D1 every per-user table also has `user_id` and is keyed by `(user_id, id)`, b
 A removed album returns by itself only if it is saved in Spotify **again after** the removal (its Spotify `added_at` is newer). Mixtapes have no saved-at time, so a removed mixtape stays removed until the user restores it.
 
 Removing in True Library **does not** unsave the album in Spotify. Whether to offer that too is open.
->>>>>>> m1/05-import-export
