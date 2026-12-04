@@ -16,7 +16,11 @@ export const PositionKey = z
 export const Id = z.string().min(1).max(200)
 
 export const RecordKind = z.enum(['album', 'mixtape'])
-export const RecordStatus = z.enum(['saved', 'gone'])
+/**
+ * saved: in the user's Spotify library. gone: no longer saved in Spotify; keeps its slot as a ghost.
+ * removed: the user removed it from True Library; hidden everywhere and not re-imported (ADR-002).
+ */
+export const RecordStatus = z.enum(['saved', 'gone', 'removed'])
 export const Service = z.enum(['spotify', 'apple', 'navidrome'])
 export const Format = z.enum(['vinyl', 'cd', 'cassette'])
 export const Wallpaper = z.enum(['living_room', 'home_office', 'kitchen', 'late_night', 'beach_house'])

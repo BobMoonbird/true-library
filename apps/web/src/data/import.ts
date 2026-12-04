@@ -35,6 +35,15 @@ export interface ImportResult {
   restored: number
 }
 
+/**
+ * A removed album comes back only if it was saved in Spotify again after the user removed it
+ * (its Spotify added_at is newer than the removal). Mixtapes have no saved-at time, so a removed
+ * mixtape stays removed until the user restores it.
+ */
+export function resavedAfterRemoval(r: LibraryRecord, src: SourceFields): boolean {
+  return r.status === 'removed' && r.kind === 'album' && src.added_at > r.updated_at
+}
+
 export const FULL_SYNC_EVERY_MS = 7 * 24 * 60 * 60 * 1000
 
 /** Full sync on first import and weekly after that; quick resync otherwise (docs/04, "Import and resync"). */
@@ -82,7 +91,8 @@ export async function importLibrary(
   albums: for await (const page of source.savedAlbums()) {
     for (const item of page.items) {
       const src = fromSavedAlbum(item)
-      if (mode === 'quick' && known.has(src.id)) break albums
+      const existing = known.get(src.id)
+      if (mode === 'quick' && existing && !resavedAfterRemoval(existing, src)) break albums
       if (!seenIds.has(src.id)) fetched.push(src)
       seenIds.add(src.id)
     }
@@ -111,19 +121,29 @@ export async function importLibrary(
     await ensureRoom(db, ctx)
 
     const changes: { before: LibraryRecord | null; after: LibraryRecord }[] = []
-    const fresh = fetched.filter((s) => !known.has(s.id))
-    if (fresh.length) {
-      const table = [...known.values()].filter((r) => r.shelf_id === null).sort(byPosition)
-      const keys = positionsBetween(null, table[0]?.position ?? null, fresh.length)
-      fresh.forEach((src, i) => {
-        changes.push({ before: null, after: newRecord(src, ctx.user_id, keys[i] as string, ctx.now) })
+    // New arrivals: never seen before, or removed by the user and then saved again in Spotify.
+    const arrivals = fetched.filter((s) => {
+      const r = known.get(s.id)
+      return !r || resavedAfterRemoval(r, s)
+    })
+    if (arrivals.length) {
+      const table = [...known.values()]
+        .filter((r) => r.shelf_id === null && r.status !== 'removed')
+        .sort(byPosition)
+      const keys = positionsBetween(null, table[0]?.position ?? null, arrivals.length)
+      arrivals.forEach((src, i) => {
+        const before = known.get(src.id) ?? null
+        const fresh = newRecord(src, ctx.user_id, keys[i] as string, ctx.now)
+        // A re-added record keeps the user's notes from before.
+        changes.push({ before, after: before ? { ...fresh, notes: before.notes } : fresh })
       })
-      result.added = fresh.length
+      result.added = arrivals.length
     }
 
     for (const src of fetched) {
       const before = known.get(src.id)
-      if (!before) continue
+      // Removed records stay removed (and untouched) while they are still saved in Spotify.
+      if (!before || before.status === 'removed') continue
       const after = refreshRecord(before, src, ctx.now)
       if (after === before) continue
       if (before.status === 'gone') result.restored++
@@ -132,7 +152,7 @@ export async function importLibrary(
     }
 
     for (const r of known.values()) {
-      if (r.status === 'gone') continue
+      if (r.status !== 'saved') continue
       const missing = r.kind === 'mixtape' ? !playlistIds.has(r.id) : mode === 'full' && !seenIds.has(r.id)
       if (missing) {
         changes.push({ before: r, after: { ...r, status: 'gone', updated_at: ctx.now } })
