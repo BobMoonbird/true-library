@@ -1,3 +1,4 @@
+import { StyleSheet } from '../features/style/StyleSheet'
 import { PlaceSheet } from '../features/shelving/PlaceSheet'
 import { RecordSheet } from '../features/shelving/RecordSheet'
 import { NewShelfSheet, ShelfSheet } from '../features/shelving/ShelfSheet'
@@ -20,13 +21,7 @@ function SheetFor({ sheet, onClose }: { sheet: SheetState; onClose: () => void }
     case 'record':
       return <RecordSheet key={sheet.recordId} recordId={sheet.recordId} onClose={onClose} />
     case 'style':
-      return (
-        <Placeholder
-          title="Style"
-          onClose={onClose}
-          note="Wallpaper, furniture and format arrive in step 11."
-        />
-      )
+      return <StyleSheet onClose={onClose} />
     case 'shelf':
       return <ShelfSheet key={sheet.shelfId} shelfId={sheet.shelfId} onClose={onClose} />
     case 'new-shelf':
