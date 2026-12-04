@@ -3,6 +3,9 @@ import { useMemo } from 'react'
 import { groupByPlace, useLiveRecords, useStackItems } from '../../data/hooks'
 import { useUi } from '../../state/ui'
 import { Icon } from '../../ui/Icon'
+import { toast } from '../../ui/toast'
+import { clearStack, restoreStack } from '../play/stack'
+import { playStack } from '../player/usePlayback'
 import { Cover } from '../records/Cover'
 import s from './Dock.module.css'
 
@@ -99,6 +102,23 @@ export function Dock() {
                 <p className={s.hint}>
                   <b>Records pulled off the shelves to play next.</b> Left plays first; drag to reorder.
                 </p>
+                {stack.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      className="btn sm"
+                      onClick={async () => {
+                        const ids = await clearStack()
+                        toast('Stack cleared', () => restoreStack(ids))
+                      }}
+                    >
+                      Clear
+                    </button>
+                    <button type="button" className="btn sm dark" onClick={() => void playStack()}>
+                      <Icon name="playFill" size={14} /> Play the stack
+                    </button>
+                  </>
+                )}
               </div>
               <div className={`${s.list} ${s.rack}`} data-drop="stack">
                 {stack.length ? (

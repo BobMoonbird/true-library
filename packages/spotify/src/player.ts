@@ -11,7 +11,11 @@ export interface NowPlaying {
   is_playing: boolean
   track_uri: string | null
   track_name: string | null
+  /** Artists of the current track, joined with ", ". */
+  artist_name: string | null
   context_uri: string | null
+  /** The current track's album; tells which record plays when the context is a track list. */
+  album_uri: string | null
   progress_ms: number | null
   duration_ms: number | null
   device_name: string | null
@@ -34,6 +38,10 @@ export interface Player {
   readonly kind: 'remote' | 'sdk'
   /** Play one album/playlist, or a Stack (several, in order) starting at item `startAt`. */
   play(items: readonly Playable[], startAt?: number): Promise<PlayResult>
+  /** Play one album/playlist starting at a given track (tapping a track in the track list). */
+  playFrom(contextUri: string, trackUri: string): Promise<void>
+  /** Continue where playback paused. */
+  resume(): Promise<void>
   pause(): Promise<void>
   next(): Promise<void>
   previous(): Promise<void>
@@ -46,7 +54,9 @@ export function toNowPlaying(s: PlaybackState | null): NowPlaying | null {
     is_playing: s.is_playing,
     track_uri: s.item?.uri ?? null,
     track_name: s.item?.name ?? null,
+    artist_name: s.item?.artists?.map((a) => a.name).join(', ') || null,
     context_uri: s.context?.uri ?? null,
+    album_uri: s.item?.album?.uri ?? null,
     progress_ms: s.progress_ms,
     duration_ms: s.item?.duration_ms ?? null,
     device_name: s.device?.name ?? null,
@@ -70,6 +80,10 @@ const idOf = (uri: string) => uri.split(':')[2] ?? ''
  * One item plays by context_uri (keeps Spotify's album/playlist context). A Stack is flattened to
  * track URIs: albums via /albums/{id}/tracks, playlists via /playlists/{id}/items. Playlists the
  * user doesn't own can't be expanded since Feb 2026, so they are skipped in a multi-item Stack.
+ *
+ * Caveat for the multi-item path (until spike S2 / ADR-003): Spotify plays its user queue before
+ * the rest of the current context, so overflow tracks added with /me/player/queue cut in after the
+ * current track. The app therefore plays a Stack one record at a time (see apps/web player).
  */
 export class RemoteSpotifyPlayer implements Player {
   readonly kind: 'remote' | 'sdk' = 'remote'
@@ -126,6 +140,12 @@ export class RemoteSpotifyPlayer implements Player {
     return Promise.reject(new Error(`Can't play ${uri}`))
   }
 
+  playFrom(contextUri: string, trackUri: string): Promise<void> {
+    return this.client.play({ context_uri: contextUri, offset: { uri: trackUri } }, this.device())
+  }
+  resume(): Promise<void> {
+    return this.client.resume(this.device())
+  }
   pause(): Promise<void> {
     return this.client.pause(this.device())
   }

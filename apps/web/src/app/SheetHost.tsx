@@ -1,9 +1,9 @@
+import { NoDeviceSheet } from '../features/play/NoDeviceSheet'
 import { PlaceSheet } from '../features/shelving/PlaceSheet'
 import { RecordSheet } from '../features/shelving/RecordSheet'
 import { NewShelfSheet, ShelfSheet } from '../features/shelving/ShelfSheet'
 import { StyleSheet } from '../features/style/StyleSheet'
 import { type SheetState, useUi } from '../state/ui'
-import { Sheet } from '../ui/Sheet'
 
 /**
  * Renders the one open sheet. Each feature replaces its placeholder with the real sheet:
@@ -29,14 +29,6 @@ function SheetFor({ sheet, onClose }: { sheet: SheetState; onClose: () => void }
     case 'place':
       return <PlaceSheet key={sheet.recordId} recordId={sheet.recordId} onClose={onClose} />
     case 'no-device':
-      return <Placeholder title="Spotify isn’t awake" onClose={onClose} note="Arrives in step 9." />
+      return <NoDeviceSheet />
   }
-}
-
-function Placeholder({ title, note, onClose }: { title: string; note: string; onClose: () => void }) {
-  return (
-    <Sheet title={title} onClose={onClose}>
-      <p className="muted">{note}</p>
-    </Sheet>
-  )
 }
