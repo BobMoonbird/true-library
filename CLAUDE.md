@@ -5,7 +5,8 @@ True Library is a personal music library manager that puts Spotify albums "back 
 ## Read first
 
 1. `docs/00-overview.md` — every decision so far, in one page.
-2. `docs/04-technical-implementation-plan.md` — **the build spec**: repo layout, stack, schema v1, sync protocol, Spotify auth/scopes, Player adapters, CI/CD, milestones. When docs disagree, this one wins (it is the newest).
+2. `docs/build-plan.md` — **the ordered M0/M1 build plan.** Follow its steps in order.
+3. `docs/04-technical-implementation-plan.md` — **the build spec**: repo layout, stack, schema v1, sync protocol, Spotify auth/scopes, Player adapters, CI/CD, milestones. When docs disagree, this one wins (it is the newest).
 3. `docs/01-product-concept.md` — what and why; core loop, metaphor, scope.
 4. `docs/02-playback-and-tech-options.md` — Spotify 2026 constraints and endpoints.
 5. `docs/03-ai-librarian-strategy.md` — AI librarian (M3+ only; don't build early).
@@ -30,8 +31,8 @@ pnpm monorepo · TypeScript strict · React 19 + Vite · TanStack Router + Query
 
 ## Open decisions — ask, don't assume
 
-- Hosting for M1: Cloudflare Pages (recommended) or GitHub Pages.
-- Repo visibility (public/private), custom domain, n8n hosting.
+- ~~Hosting for M1~~ **Decided:** GitHub Pages at https://bobmoonbird.github.io/true-library/ (see `docs/adr/ADR-001-hosting-github-pages.md`: base path, hash routing, 127.0.0.1 dev, Worker on Cloudflare from M2).
+- Repo visibility (public/private; Pages on private needs a paid plan), custom domain, n8n hosting, Cloudflare account for the M2 Worker.
 - Final name for the up-next pile ("Stack" in prototypes; "bag" in older docs). Use `stack` in code until decided.
 
 ## Working rules
