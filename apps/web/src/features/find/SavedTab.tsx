@@ -3,11 +3,12 @@ import type { LibraryRecord } from '@tl/core'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useState } from 'react'
 import { db } from '../../data/db-instance'
-import { removeFromLibrary, restoreToLibrary } from '../../data/remove'
+import { removeFromLibrary } from '../../data/remove'
 import { signIn } from '../../session/spotify'
 import { useUi } from '../../state/ui'
 import { toast } from '../../ui/toast'
 import { Cover } from '../records/Cover'
+import { RemovedRecords } from '../shelving/RemovedRecords'
 import s from './Find.module.css'
 import { applyScan, classify, type SavedItem, takeBack, writeContext } from './library'
 import { runScan, useScan } from './scan'
@@ -16,7 +17,8 @@ import type { FindSource } from './source'
 /**
  * Saved on Spotify (UX spec §9): the import. Albums, then playlists (they become mixtapes), as
  * rows with checkboxes; what is already in the library is greyed out. "Put n on the table" brings
- * the picked ones in and goes to the Room with the table open. Then the removed list.
+ * the picked ones in and goes to the Room with the table open. Then the removed list (shelving's
+ * RemovedRecords, shared with the record sheet's remove flow).
  */
 export function SavedTab({ source }: { source: FindSource | null | undefined }) {
   const scanState = useScan()
@@ -26,11 +28,6 @@ export function SavedTab({ source }: { source: FindSource | null | undefined }) 
   useEffect(() => {
     if (source && useScan.getState().status === 'idle') void runScan(source)
   }, [source])
-
-  const removed = useMemo(
-    () => (records ?? []).filter((r) => r.status === 'removed').sort((a, b) => b.updated_at - a.updated_at),
-    [records],
-  )
 
   if (source === undefined || records === undefined) return null
   return (
@@ -58,7 +55,7 @@ export function SavedTab({ source }: { source: FindSource | null | undefined }) 
       ) : (
         <ScanProgressCard />
       )}
-      <RemovedList removed={removed} />
+      <RemovedRecords />
     </>
   )
 }
@@ -224,38 +221,6 @@ function SavedList({
         </button>
       </div>
     </>
-  )
-}
-
-/** "Removed from your library": still saved on Spotify, hidden here. Restore puts one back on the table. */
-function RemovedList({ removed }: { removed: LibraryRecord[] }) {
-  if (!removed.length) return null
-  const restore = async (r: LibraryRecord) => {
-    await restoreToLibrary(db, r.id, await writeContext(db))
-    toast(`${r.title} is back on the table`, async () => removeFromLibrary(db, r.id, await writeContext(db)))
-  }
-  return (
-    <section aria-label="Removed from your library">
-      <div className={s.sec}>
-        <span>Removed from your library · {removed.length}</span>
-      </div>
-      <p className={`muted ${s.note}`}>
-        Still saved on Spotify, hidden here. Restore puts one back on the table.
-      </p>
-      {removed.map((r) => (
-        <div key={r.id} className={s.row} style={{ cursor: 'default' }} data-removed={r.id}>
-          <span />
-          <Cover record={r} />
-          <span>
-            <span className={s.t}>{r.title}</span>
-            <span className={s.a}>{r.artist}</span>
-          </span>
-          <button type="button" className="btn sm" onClick={() => void restore(r)}>
-            Restore
-          </button>
-        </div>
-      ))}
-    </section>
   )
 }
 
