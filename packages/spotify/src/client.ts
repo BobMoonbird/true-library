@@ -6,9 +6,16 @@ import type {
   Playlist,
   PlaylistItem,
   SavedAlbum,
+  SearchResults,
   SimplifiedTrack,
   User,
 } from './types'
+
+/** Spotify caps search pages at 10 since February 2026 (default 5). Page with `offset`. */
+export const SEARCH_PAGE = 10
+
+/** PUT /me/library takes at most 40 URIs per call. */
+const SAVE_BATCH = 40
 
 export class NoActiveDeviceError extends Error {
   constructor() {
@@ -75,6 +82,37 @@ export class SpotifyClient {
     for await (const p of this.pages<PlaylistItem>(`/playlists/${playlistId}/items`, { limit: 50 }))
       for (const i of p.items) if (i.item?.type === 'track') out.push(i.item.uri)
     return out
+  }
+
+  /**
+   * Catalog search for albums and playlists, one page of each (at most 10). Spotify sometimes
+   * returns null entries in `playlists.items`; those are dropped here.
+   */
+  async search(
+    q: string,
+    opts: { types?: ('album' | 'playlist')[]; offset?: number; limit?: number } = {},
+  ): Promise<SearchResults> {
+    const res = await this.http.request<SearchResults>('/search', {
+      query: {
+        q,
+        type: (opts.types ?? ['album', 'playlist']).join(','),
+        limit: Math.min(opts.limit ?? SEARCH_PAGE, SEARCH_PAGE),
+        offset: opts.offset ?? 0,
+      },
+    })
+    if (res.playlists)
+      res.playlists = { ...res.playlists, items: res.playlists.items.filter((p) => p !== null) }
+    if (res.albums) res.albums = { ...res.albums, items: res.albums.items.filter((a) => a !== null) }
+    return res
+  }
+
+  /** Save albums (or follow playlists) in the user's Spotify library, 40 URIs per call. */
+  async saveToLibrary(uris: readonly string[]): Promise<void> {
+    for (let i = 0; i < uris.length; i += SAVE_BATCH)
+      await this.http.request('/me/library', {
+        method: 'PUT',
+        query: { uris: uris.slice(i, i + SAVE_BATCH).join(',') },
+      })
   }
 
   async devices(): Promise<Device[]> {

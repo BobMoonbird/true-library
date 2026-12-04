@@ -91,3 +91,9 @@ export interface PlaybackState {
   context: { uri: string; type: string } | null
   item: (SimplifiedTrack & { album?: Album }) | null
 }
+
+/** GET /search: one Paging per requested type. */
+export interface SearchResults {
+  albums?: Paging<Album>
+  playlists?: Paging<Playlist>
+}
