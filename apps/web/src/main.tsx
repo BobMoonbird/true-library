@@ -1,5 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@tl/ui/fonts.css'
+import '@tl/ui/tokens.css'
+import './placeholder.css'
 
 // Placeholder until the app shell (build plan step 5).
 function App() {
