@@ -1,0 +1,20 @@
+{
+  // Not deployed in M1 (ADR-001). From M2 this runs on Cloudflare Workers.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "true-library-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "true-library",
+      // Filled in when the Cloudflare account exists (before M2). Local dev uses a local D1.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://bobmoonbird.github.io,http://127.0.0.1:5173",
+    "ALLOWED_SPOTIFY_IDS": ""
+  }
+}

@@ -22,3 +22,7 @@ Schema v1 is defined once in `packages/core/src/schema.ts` (zod) and used by Dex
 
 - `validateLibrary()` in core checks the structural rules (one place per record, no dangling refs, no stack cycles); tests run it after every operation.
 - Renaming a column later means a Dexie version bump and a D1 migration, as usual.
+
+## Addendum (step 13): server tables
+
+On D1 every per-user table also has `user_id` and is keyed by `(user_id, id)`, because imported record ids are Spotify URIs and are the same for every user. `catalog_record` is a shared MusicBrainz cache keyed by `upc`. `user.rev` holds the latest change-log revision per user. A test checks that the migration has a column for every field of every core schema.
