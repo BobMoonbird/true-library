@@ -5,6 +5,7 @@ import { db } from '../data/db-instance'
 import { Dock } from '../features/dock/Dock'
 import { useAutoResync } from '../features/find/scan'
 import { PlayerBar } from '../features/player/PlayerBar'
+import { ShelvingLayer } from '../features/shelving/ShelvingLayer'
 import { useUi } from '../state/ui'
 import { Toasts } from '../ui/Toasts'
 import { SheetHost } from './SheetHost'
@@ -46,6 +47,7 @@ export function Shell() {
       <TabBar />
       <SheetHost />
       <Toasts />
+      <ShelvingLayer />
     </div>
   )
 }
