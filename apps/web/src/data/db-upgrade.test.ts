@@ -40,7 +40,7 @@ async function v1Database(dbName: string) {
 
 afterEach(() => localStorage.removeItem(LEGACY_LAYOUT_KEY))
 
-test('v2 upgrade carries the old per-browser shelf view onto the room', async () => {
+test('v3 upgrade carries the old per-browser shelf view onto the room', async () => {
   const dbName = name()
   await v1Database(dbName)
   localStorage.setItem(LEGACY_LAYOUT_KEY, 'bin')
@@ -54,7 +54,7 @@ test('v2 upgrade carries the old per-browser shelf view onto the room', async ()
   db.close()
 })
 
-test('v2 upgrade defaults to covers when nothing was chosen', async () => {
+test('v3 upgrade defaults to covers when nothing was chosen', async () => {
   const dbName = name()
   await v1Database(dbName)
   const db = new LibraryDB(dbName)

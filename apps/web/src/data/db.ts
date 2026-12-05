@@ -59,9 +59,10 @@ export class LibraryDB extends Dexie {
       outbox: '++seq',
       meta: 'key',
     })
+    // Version 2 is taken by #54 (wall_photos, PR #65), so this one is 3.
     // Epic #19: shelf view and shelf builder live on the room. The view used to be a per-browser
     // setting in localStorage; carry it over so nobody loses their choice.
-    this.version(2)
+    this.version(3)
       .stores({})
       .upgrade(async (tx) => {
         const saved = typeof localStorage === 'undefined' ? null : localStorage.getItem(LEGACY_LAYOUT_KEY)
@@ -78,7 +79,7 @@ export class LibraryDB extends Dexie {
   }
 }
 
-/** Where the shelf view was kept before it moved onto the room (read once by the v2 upgrade). */
+/** Where the shelf view was kept before it moved onto the room (read once by the v3 upgrade). */
 export const LEGACY_LAYOUT_KEY = 'tl-shelf-layout'
 
 /** Map from schema table names to Dexie tables. */
