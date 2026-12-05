@@ -24,7 +24,15 @@ export const RecordStatus = z.enum(['saved', 'gone', 'removed'])
 export const Service = z.enum(['spotify', 'apple', 'navidrome'])
 export const Format = z.enum(['vinyl', 'cd', 'cassette'])
 export const Wood = z.enum(['walnut', 'oak', 'ash'])
-export const Wallpaper = z.enum(['living_room', 'home_office', 'kitchen', 'late_night', 'beach_house'])
+export const Wallpaper = z.enum([
+  'living_room',
+  'home_office',
+  'kitchen',
+  'late_night',
+  'beach_house',
+  'gallery',
+  'listening_nook',
+])
 export const ShelfKind = z.enum(['shelf', 'crate'])
 export const SeparatorKind = z.enum(['artist_letter', 'artist', 'era', 'theme', 'mood', 'format', 'custom'])
 export const StackItemKind = z.enum(['record', 'stack'])

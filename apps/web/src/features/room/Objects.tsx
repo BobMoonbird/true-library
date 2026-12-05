@@ -1,6 +1,9 @@
-import type { LibraryRecord } from '@tl/core'
+import type { LibraryRecord, Wallpaper } from '@tl/core'
+import { useEffect, useState } from 'react'
 import { Cover } from '../records/Cover'
 import s from './Objects.module.css'
+import './rooms.css'
+import { pickWeather, type Weather, weatherOverride } from './weather'
 
 /** Sleeves leaning on a rack; the front one plays next. Opens the dock on the Stack tab. */
 export function StackObject({ records, onOpen }: { records: readonly LibraryRecord[]; onOpen: () => void }) {
@@ -86,5 +89,49 @@ export function TableObject({ records, onOpen }: { records: readonly LibraryReco
       <span className={s.tag}>On the table · {records.length}</span>
       <span className={s.note}>new, not shelved yet</span>
     </button>
+  )
+}
+
+/**
+ * Wall decor for the rooms that have it (#52, #53), drawn inside the wall layer behind everything.
+ * Purely decorative: no clicks, hidden from screen readers, never near album artwork.
+ */
+export function RoomDecor({ wallpaper }: { wallpaper: Wallpaper }) {
+  if (wallpaper === 'gallery') return <GalleryTrack />
+  if (wallpaper === 'listening_nook') return <NookWindow />
+  return null
+}
+
+/** A ceiling track with three spotlights; their light pools are part of the gallery wallpaper. */
+function GalleryTrack() {
+  return (
+    <div className={s.track}>
+      <i style={{ left: '18%' }} />
+      <i style={{ left: '50%' }} />
+      <i style={{ left: '82%' }} />
+    </div>
+  )
+}
+
+const currentWeather = () =>
+  weatherOverride(typeof localStorage === 'undefined' ? undefined : localStorage) ?? pickWeather(new Date())
+
+/** A window with the weather outside. Rechecks the clock every ten minutes (night turns to city). */
+function NookWindow() {
+  const [weather, setWeather] = useState<Weather>(currentWeather)
+  useEffect(() => {
+    const t = setInterval(() => setWeather(currentWeather()), 10 * 60_000)
+    return () => clearInterval(t)
+  }, [])
+  return (
+    <div className={s.window} data-weather={weather}>
+      <div className={`${s.sky} tl-weather`}>
+        <i className="tl-w1" />
+        <i className="tl-w2" />
+        <i className="tl-w3" />
+      </div>
+      <div className={s.mullions} />
+      <div className={s.sill} />
+    </div>
   )
 }
