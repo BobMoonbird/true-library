@@ -69,6 +69,9 @@ async function fakeSpotify(page: Page, fake: Fake) {
         next: null,
       })
     }
+    // Followed playlists: since Feb 2026 Spotify lists items only for playlists you own.
+    if (/^\/playlists\/[^/]+\/items$/.test(path))
+      return json({ error: { status: 403, message: 'Forbidden' } }, 403)
     if (path === '/me/player' && method === 'GET') {
       if (!fake.awake || !fake.context) return none()
       return json({
@@ -260,4 +263,97 @@ test('the record sheet plays a record and stacks it, with undo', async ({ page }
 
   await sheet.getByRole('button', { name: 'Play now' }).click()
   await expect.poll(() => fake.context).toBe('spotify:album:demo000')
+})
+
+/** A followed playlist on the table (written straight to IndexedDB, then the page reloads). */
+async function addFollowedPlaylist(page: Page, id: string, title: string) {
+  await page.evaluate(
+    ({ id, title }) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('true-library')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const tx = open.result.transaction('records', 'readwrite')
+          const now = Date.now()
+          tx.objectStore('records').put({
+            id,
+            user_id: 'demo',
+            kind: 'mixtape',
+            title,
+            artist: 'Someone else',
+            upc: null,
+            isrc_first: null,
+            year_original: null,
+            cover_url: null,
+            added_at: now,
+            status: 'saved',
+            shelf_id: null,
+            position: 'zz',
+            notes: null,
+            updated_at: now,
+          })
+          tx.oncomplete = () => {
+            open.result.close()
+            resolve()
+          }
+        }
+      }),
+    { id, title },
+  )
+  await page.reload()
+  await expect(page.getByRole('region', { name: 'Flip through' })).toBeVisible()
+}
+
+test('a followed playlist plays without a track list and shows the now-playing track (#42)', async ({
+  page,
+}) => {
+  const fake = newFake()
+  await signedInDemo(page, fake)
+  const uri = 'spotify:playlist:followed1'
+  await addFollowedPlaylist(page, uri, 'Friday Finds')
+  const flip = page.getByRole('region', { name: 'Flip through' })
+  await flip.getByRole('button', { name: /On the table/ }).click()
+  const crateItem = flip.getByRole('button', { name: 'Friday Finds by Someone else' })
+  await crateItem.click()
+  await expect(crateItem).toHaveAttribute('aria-current', 'true')
+  await flip.getByRole('button', { name: 'Put it on' }).click()
+  await expect.poll(() => fake.context).toBe(uri)
+
+  const np = page.getByRole('region', { name: 'Now playing' })
+  await expect(np.getByText('Spotify doesn’t share this playlist’s tracks.')).toBeVisible()
+  await expect(np.getByText(/Now playing: Song 1/)).toBeVisible(POLL)
+  await expect(np.getByText(/Side [AB]/)).toHaveCount(0)
+  await expect(np.getByRole('list', { name: 'Tracks' })).toHaveCount(0)
+
+  // It follows Spotify as the playlist moves on.
+  fake.track = 2
+  await expect(np.getByText(/Now playing: Song 3/)).toBeVisible(POLL)
+})
+
+test('the no-device sheet says how to wake Spotify on this kind of screen (#44)', async ({ page }) => {
+  const fake = newFake({ awake: false })
+  await signedInDemo(page, fake)
+  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Spotify isn’t awake' })
+  await expect(sheet).toBeVisible()
+  const link = sheet.getByRole('link', { name: /open\.spotify\.com/ })
+  if (test.info().project.name === 'desktop') {
+    await expect(sheet).toContainText('open Spotify on any device')
+    await expect(sheet).toContainText('can’t play in this browser on its own yet')
+    await expect(link).toHaveAttribute('href', 'https://open.spotify.com/')
+    await expect(link).toHaveAttribute('target', '_blank')
+  } else {
+    await expect(sheet).toContainText('On a phone, open the Spotify app once.')
+    await expect(link).toHaveCount(0)
+  }
+})
+
+test('the Stack says to keep True Library open while it plays (#47)', async ({ page }) => {
+  await page.goto('./?demo=reset#/play')
+  const flip = page.getByRole('region', { name: 'Flip through' })
+  await page.getByRole('tab', { name: /Stack/ }).click()
+  const note = page.getByText('Keep True Library open to play the whole stack.', { exact: false })
+  await expect(note).toHaveCount(0)
+  await flip.getByRole('button', { name: '+ Stack' }).click()
+  await expect(note).toBeVisible()
 })

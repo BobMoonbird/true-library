@@ -39,6 +39,8 @@ export interface PlaybackState {
   receivedAt: number
   /** Track list of `recordId` (empty while loading, or for playlists Spotify won't list). */
   tracks: Track[]
+  /** Record whose track list Spotify refused to share (a followed playlist, since Feb 2026). */
+  tracksUnavailable: string | null
   /** Paused at the end of side A, waiting for "Flip to side B". */
   sideBWait: boolean
   /** Record whose side B already started in this play, so it doesn't pause twice. */
@@ -59,6 +61,7 @@ export const usePlayback = create<PlaybackState>(() => ({
   now: null,
   receivedAt: 0,
   tracks: [],
+  tracksUnavailable: null,
   sideBWait: false,
   flippedFor: null,
   deviceId: null,
@@ -144,13 +147,19 @@ async function started(record: LibraryRecord) {
 async function loadTracks(record: LibraryRecord) {
   const id = record.id.split(':')[2] ?? ''
   let tracks: Track[] = []
+  let unavailable = false
   try {
     tracks = record.kind === 'album' ? await spotify.albumTracks(id) : await spotify.playlistTracks(id)
   } catch {
-    // Followed playlists: Spotify only lists tracks of playlists you own (Feb 2026).
+    // Followed playlists: Spotify only lists tracks of playlists you own or collaborate on
+    // (Feb 2026), and answers 403 for the rest. Say so instead of showing an empty list.
+    unavailable = record.kind === 'mixtape'
   }
   if (get().recordId === record.id)
-    set({ tracks: tracks.map(({ uri, name, duration_ms }) => ({ uri, name, duration_ms })) })
+    set({
+      tracks: tracks.map(({ uri, name, duration_ms }) => ({ uri, name, duration_ms })),
+      tracksUnavailable: unavailable ? record.id : null,
+    })
 }
 
 /** Start the Stack: its first record plays now, the rest follow one by one. */
