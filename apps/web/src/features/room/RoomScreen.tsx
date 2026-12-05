@@ -7,7 +7,7 @@ import { Icon } from '../../ui/Icon'
 import { SideZone, SleeveStand, Turntable } from '../player/Furniture'
 import { usePlayback } from '../player/usePlayback'
 import { Bookcase } from './Bookcase'
-import { StackObject, TableObject } from './Objects'
+import { RoomDecor, StackObject, TableObject } from './Objects'
 import s from './Room.module.css'
 import { matchesRoomQuery } from './search'
 
@@ -75,6 +75,8 @@ export function RoomScreen() {
   return (
     <div
       className={s.room}
+      data-room={room?.wallpaper ?? 'living_room'}
+      data-layout={layout}
       style={wall.dark ? ({ '--room-ink': 'var(--tl-paper)' } as React.CSSProperties) : undefined}
     >
       <div
@@ -83,6 +85,7 @@ export function RoomScreen() {
         aria-hidden="true"
       >
         <div className="tl-floor" />
+        <RoomDecor wallpaper={room?.wallpaper ?? 'living_room'} />
       </div>
 
       <div className={s.head}>

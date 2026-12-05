@@ -171,6 +171,24 @@ export const wallpapers: Record<Wallpaper, WallpaperStyle> = {
     floor:
       'linear-gradient(rgba(0,0,0,.14),transparent 35%),repeating-linear-gradient(90deg,#D9C9AE 0 160px,#BFAE90 160px 162px,#E3D5BC 162px 330px,#BFAE90 330px 332px)',
   },
+  gallery: {
+    name: 'Quiet gallery',
+    dark: false,
+    // Limewashed white wall, three pools of light from the ceiling track (drawn in RoomDecor), a faint concrete grain.
+    wall: 'background-color:#ECE8E1;background-image:radial-gradient(ellipse 22% 42% at 18% 0%,rgba(255,246,226,.9),transparent 70%),radial-gradient(ellipse 22% 42% at 50% 0%,rgba(255,246,226,.9),transparent 70%),radial-gradient(ellipse 22% 42% at 82% 0%,rgba(255,246,226,.9),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.35),rgba(120,110,96,.10)),repeating-radial-gradient(circle at 30% 40%,rgba(90,84,76,.035) 0 1px,transparent 1px 3px)',
+    // Polished concrete with saw-cut seams.
+    floor:
+      'linear-gradient(rgba(255,255,255,.18),transparent 30%,rgba(0,0,0,.10)),repeating-linear-gradient(90deg,#B9B4AC 0 238px,#A39D94 238px 240px),#B9B4AC',
+  },
+  listening_nook: {
+    name: 'Listening nook',
+    dark: true,
+    // Dark plum-brown panelling under a warm reading lamp; the window and its weather come from RoomDecor.
+    wall: 'background-color:#3B2A26;background-image:radial-gradient(ellipse 45% 60% at 88% 4%,rgba(255,186,112,.34),transparent 70%),linear-gradient(180deg,transparent 62%,rgba(0,0,0,.22) 62%,rgba(0,0,0,.22) 62.4%,rgba(255,255,255,.04) 62.4%,transparent 64%),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 46px)',
+    // A woven rug over dark boards.
+    floor:
+      'linear-gradient(rgba(0,0,0,.45),transparent 45%),linear-gradient(90deg,transparent 6%,#6E3326 6% 7%,#9A5638 7% 8.5%,#7D3C2A 8.5% 91.5%,#9A5638 91.5% 93%,#6E3326 93% 94%,transparent 94%) 0 26px/100% 100% no-repeat,repeating-linear-gradient(90deg,#3E2A1C 0 120px,#2A1C12 120px 122px,#47301F 122px 260px,#2A1C12 260px 262px)',
+  },
 }
 
 /** Name of the CSS custom property for a token, e.g. cssVar('color', 'ink') → 'var(--tl-ink)'. */
