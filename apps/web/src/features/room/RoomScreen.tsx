@@ -4,7 +4,7 @@ import { useEffect, useMemo } from 'react'
 import { groupByPlace, useLiveRecords, useRoom, useShelves, useStackItems } from '../../data/hooks'
 import { type ShelfLayout, useUi } from '../../state/ui'
 import { Icon } from '../../ui/Icon'
-import { SideZone, SleeveStand, Turntable } from '../player/Furniture'
+import { Player, SideZone, SleeveStand } from '../player/Furniture'
 import { usePlayback } from '../player/usePlayback'
 import { Bookcase } from './Bookcase'
 import { StackObject, TableObject } from './Objects'
@@ -189,7 +189,7 @@ export function RoomScreen() {
           <SideZone
             player={
               <>
-                <Turntable size={210} playing={playback.playing} />
+                <Player size={210} playing={playback.playing} />
                 <SleeveStand
                   record={playingRecord}
                   playing={playback.playing}

@@ -29,8 +29,8 @@ test('wood, format and side B pause are stored on the room', async ({ page }) =>
   await expect(page.locator('html')).toHaveAttribute('data-wood', 'ash')
 
   await expect(sheet.getByRole('button', { name: /^Vinyl/ })).toHaveAttribute('aria-pressed', 'true')
-  await expect(sheet.getByRole('button', { name: /^CD/ })).toBeDisabled()
-  await expect(sheet.getByRole('button', { name: /^Cassette/ })).toBeDisabled()
+  await expect(sheet.getByRole('button', { name: /^CD/ })).toBeEnabled()
+  await expect(sheet.getByRole('button', { name: /^Cassette/ })).toBeEnabled()
 
   const sideB = sheet.getByRole('switch', { name: /side B/ })
   await expect(sideB).toHaveAttribute('aria-checked', 'true')

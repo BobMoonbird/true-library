@@ -151,3 +151,12 @@
     padding: 6px 9px 5px;
   }
 }
+
+/* Formats (Style → Format): smaller cases need shallower Covers shelves. */
+:global([data-format="cd"]) .cubby.covers {
+  --tl-cover-w: 104px;
+}
+:global([data-format="cassette"]) .cubby.covers {
+  --tl-cover-w: 60px;
+  min-height: 110px;
+}

@@ -8,9 +8,9 @@ import { type StylePatch, updateRoomStyle } from './updateRoom'
 
 const WALLPAPERS = Object.keys(wallpapers) as Wallpaper[]
 const FORMATS: { id: Format; name: string; note: string; ready: boolean }[] = [
-  { id: 'vinyl', name: 'Vinyl', note: 'MVP', ready: true },
-  { id: 'cd', name: 'CD', note: 'coming later', ready: false },
-  { id: 'cassette', name: 'Cassette', note: 'coming later', ready: false },
+  { id: 'vinyl', name: 'Vinyl', note: 'turntable', ready: true },
+  { id: 'cd', name: 'CD', note: 'jewel cases', ready: true },
+  { id: 'cassette', name: 'Cassette', note: 'tape deck', ready: true },
 ]
 const WOODS: [Wood, string][] = [
   ['walnut', 'Walnut'],
