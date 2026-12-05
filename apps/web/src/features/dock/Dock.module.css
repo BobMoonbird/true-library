@@ -66,6 +66,10 @@
   flex: 1;
   min-width: 180px;
 }
+.keepOpen {
+  display: block;
+  margin-top: 2px;
+}
 .list {
   display: flex;
   gap: 14px;

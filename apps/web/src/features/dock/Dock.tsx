@@ -101,6 +101,13 @@ export function Dock() {
               <div className={s.tools}>
                 <p className={s.hint}>
                   <b>Records pulled off the shelves to play next.</b> Left plays first; drag to reorder.
+                  {stack.length > 0 && (
+                    // #47: the app starts each next record itself, so it has to stay open.
+                    <span className={s.keepOpen}>
+                      Keep True Library open to play the whole stack. If the phone locks or the app closes, it
+                      stops after the current record.
+                    </span>
+                  )}
                 </p>
                 {stack.length > 0 && (
                   <>
