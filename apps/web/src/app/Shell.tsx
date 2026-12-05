@@ -5,6 +5,7 @@ import { db } from '../data/db-instance'
 import { Dock } from '../features/dock/Dock'
 import { useAutoResync } from '../features/find/scan'
 import { PlayerBar } from '../features/player/PlayerBar'
+import { RoomLight } from '../features/room/light/RoomLight'
 import { ShelvingLayer } from '../features/shelving/ShelvingLayer'
 import { SessionNotice } from '../session/SessionNotice'
 import { useUi } from '../state/ui'
@@ -49,6 +50,7 @@ export function Shell() {
       <TabBar />
       <SheetHost />
       <Toasts />
+      <RoomLight />
       <SpotifyDebug />
       <SessionNotice />
       <ShelvingLayer />
