@@ -16,6 +16,12 @@ interface Fake {
   track: number
   progress: number
   calls: string[]
+  /**
+   * How the fake misbehaves on player commands (#59, #45): `text-200` does the command but answers
+   * 200 with a text body; `restricted-pause` answers 403 "Restriction violated" to pause after
+   * pausing anyway; `premium` refuses every command with 403 PREMIUM_REQUIRED.
+   */
+  quirk?: 'text-200' | 'restricted-pause' | 'premium'
 }
 
 async function fakeSpotify(page: Page, fake: Fake) {
@@ -89,6 +95,21 @@ async function fakeSpotify(page: Page, fake: Fake) {
       })
     }
     if (!fake.awake) return asleep()
+    const done = () =>
+      fake.quirk === 'text-200'
+        ? route.fulfill({ status: 200, contentType: 'text/plain', body: 'OK' })
+        : none()
+    if (fake.quirk === 'premium' && path.startsWith('/me/player/'))
+      return json(
+        {
+          error: {
+            status: 403,
+            message: 'Player command failed: Premium required',
+            reason: 'PREMIUM_REQUIRED',
+          },
+        },
+        403,
+      )
     if (path === '/me/player/play') {
       const body = req.postData() ? JSON.parse(req.postData() as string) : null
       if (body?.context_uri) {
@@ -98,15 +119,22 @@ async function fakeSpotify(page: Page, fake: Fake) {
         fake.progress = 0
       }
       fake.playing = true
-      return none()
+      return done()
     }
     if (path === '/me/player/pause') {
       fake.playing = false
-      return none()
+      if (fake.quirk === 'restricted-pause')
+        return json(
+          {
+            error: { status: 403, message: 'Player command failed: Restriction violated', reason: 'UNKNOWN' },
+          },
+          403,
+        )
+      return done()
     }
     if (path === '/me/player/next') {
       fake.track = Math.min(TRACKS - 1, fake.track + 1)
-      return none()
+      return done()
     }
     if (path === '/me/player') return none() // transfer
     return json({ error: { status: 404, message: `fake: ${method} ${path}` } }, 404)
@@ -235,6 +263,51 @@ test('pause and play from the player', async ({ page }) => {
   await expect.poll(() => fake.playing).toBe(false)
   await player(page).getByRole('button', { name: 'Play' }).click()
   await expect.poll(() => fake.playing).toBe(true)
+})
+
+const errorToast = (page: Page) => page.getByText(/Couldn’t reach Spotify|Spotify didn’t do that/)
+
+test('#59: pause and play work quietly when Spotify answers 200 with a text body, and play resumes', async ({
+  page,
+}) => {
+  const fake = newFake()
+  await signedInDemo(page, fake)
+  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
+  await expect(player(page)).toContainText('Joni Mitchell')
+  fake.quirk = 'text-200'
+  fake.track = 2
+  fake.progress = 60_000
+
+  await player(page).getByRole('button', { name: 'Pause' }).click()
+  await expect.poll(() => fake.playing).toBe(false)
+  await expect(player(page).getByRole('button', { name: 'Play' })).toBeVisible()
+  await player(page).getByRole('button', { name: 'Play' }).click()
+  await expect.poll(() => fake.playing).toBe(true)
+  await expect(player(page).getByRole('button', { name: 'Pause' })).toBeVisible()
+  // Resumed where it was: the record was not put on again from track 1.
+  expect(fake.track).toBe(2)
+  expect(fake.progress).toBe(60_000)
+  await expect(errorToast(page)).toHaveCount(0)
+})
+
+test('#59: a pause Spotify refuses because it already paused shows no error', async ({ page }) => {
+  const fake = newFake()
+  await signedInDemo(page, fake)
+  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
+  await expect(player(page)).toContainText('Joni Mitchell')
+  fake.quirk = 'restricted-pause'
+  await player(page).getByRole('button', { name: 'Pause' }).click()
+  await expect(player(page).getByRole('button', { name: 'Play' })).toBeVisible()
+  await page.waitForTimeout(500)
+  await expect(errorToast(page)).toHaveCount(0)
+})
+
+test('#45: without Premium, playing says playback needs Premium', async ({ page }) => {
+  const fake = newFake({ quirk: 'premium' })
+  await signedInDemo(page, fake)
+  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
+  await expect(page.getByText('Playback needs Spotify Premium.')).toBeVisible()
+  expect(fake.context).toBeNull()
 })
 
 test('signed out, a record does not play and says why', async ({ page }) => {

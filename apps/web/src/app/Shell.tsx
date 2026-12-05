@@ -7,6 +7,7 @@ import { useAutoResync } from '../features/find/scan'
 import { PlayerBar } from '../features/player/PlayerBar'
 import { ShelvingLayer } from '../features/shelving/ShelvingLayer'
 import { useUi } from '../state/ui'
+import { SpotifyDebug } from '../ui/SpotifyDebug'
 import { Toasts } from '../ui/Toasts'
 import { SheetHost } from './SheetHost'
 import s from './Shell.module.css'
@@ -47,6 +48,7 @@ export function Shell() {
       <TabBar />
       <SheetHost />
       <Toasts />
+      <SpotifyDebug />
       <ShelvingLayer />
     </div>
   )
