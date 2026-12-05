@@ -85,7 +85,8 @@ export function Spine({ record, marks, faceOut, className, ...rest }: Props) {
     )
   const style = {
     '--sw': `${spineWidth(record.title)}px`,
-    background: spineColor(record.id),
+    // a variable, not `background`, so each format (data-format on <html>) can draw its own spine
+    '--spine': spineColor(record.id),
   } as CSSProperties
   return (
     <button

@@ -2,7 +2,7 @@ import type { LibraryRecord } from '@tl/core'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { groupByPlace, useLiveRecords, useRoom, useShelves, useStackItems } from '../../data/hooks'
 import { useUi } from '../../state/ui'
-import { SleeveStand, Turntable } from '../player/Furniture'
+import { Player, SleeveStand } from '../player/Furniture'
 import { DUSTY_DAYS, daysSincePlayed, formatMs, playedLabel, sideBStart } from '../player/logic'
 import {
   chooseDevice,
@@ -224,7 +224,7 @@ function NowPlaying() {
   return (
     <section className={`${s.panel} ${s.np}`} aria-label="Now playing">
       <div className={s.npRow}>
-        <Turntable size={phone ? 190 : 290} playing={p.playing} />
+        <Player size={phone ? 190 : 290} playing={p.playing} />
         <SleeveStand
           record={record ?? null}
           playing={p.playing}
@@ -281,7 +281,11 @@ function NowPlaying() {
             ) : null)}
         </>
       ) : (
-        <p className={s.note}>Nothing on the platter. Pick a record, or drag one onto the turntable.</p>
+        <p className={s.note}>
+          {vinyl
+            ? 'Nothing on the platter. Pick a record, or drag one onto the turntable.'
+            : `Nothing in the ${room?.format === 'cd' ? 'tray' : 'deck'}. Pick a record, or drag one onto the player.`}
+        </p>
       )}
     </section>
   )
