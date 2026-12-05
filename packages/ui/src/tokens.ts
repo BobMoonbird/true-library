@@ -26,6 +26,12 @@ export const wood: Record<Wood, { wood: string; 'wood-hi': string; 'wood-lo': st
   walnut: { wood: '#6B4429', 'wood-hi': '#86593A', 'wood-lo': '#43291A' },
   oak: { wood: '#B4834F', 'wood-hi': '#CB9C68', 'wood-lo': '#8A5E33' },
   ash: { wood: '#D3C09E', 'wood-hi': '#E5D7BC', 'wood-lo': '#B29B77' },
+  cherry: { wood: '#8E3F2A', 'wood-hi': '#A9563C', 'wood-lo': '#5E2618' },
+  ebonised_oak: { wood: '#2B2624', 'wood-hi': '#433B37', 'wood-lo': '#161311' },
+  /** Birch plywood: pale faces, the layered edge is drawn on the shelf lip. */
+  plywood: { wood: '#D9BF93', 'wood-hi': '#E8D3AE', 'wood-lo': '#B89A6C' },
+  /** Powder-coated steel, a muted green. */
+  painted_metal: { wood: '#4E6458', 'wood-hi': '#647B6E', 'wood-lo': '#34453C' },
 }
 
 export const font = {

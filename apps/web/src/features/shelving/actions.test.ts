@@ -77,6 +77,9 @@ beforeEach(async () => {
     format: 'vinyl',
     wood: 'walnut',
     side_b_pause: true,
+    layout: 'covers',
+    shelf_frame: 'cabinet',
+    shelf_edge: 'standard',
     updated_at: 1,
   }
   await db.rooms.put(room)

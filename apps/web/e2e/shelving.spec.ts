@@ -103,8 +103,6 @@ test('the record sheet tells where a record lives and sends it back to the table
 
 test('drag a record between shelves with the gap label, then Ctrl+Z', async ({ page, isMobile }) => {
   test.skip(isMobile, 'mouse drag; touch press-and-hold is checked on a real device')
-  await page.getByRole('button', { name: 'Spines' }).click() // dense: every shelf fits on screen
-  await page.getByRole('button', { name: 'Covers' }).click()
   const from = page.locator(rec(5)) // Homogenic, Sunday Morning
   const to = shelf(page, 'Late Night').locator(rec(1)) // Kind of Blue
   await from.scrollIntoViewIfNeeded()

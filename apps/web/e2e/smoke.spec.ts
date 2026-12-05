@@ -25,11 +25,9 @@ test('the three destinations are reachable', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
-test('the shelf layout switch remembers the choice', async ({ page }) => {
+test('the room header has no shelf view toggle (it lives in Style, #58)', async ({ page }) => {
   await page.goto('./?demo=reset#/room')
-  const spines = page.getByRole('button', { name: 'Spines' })
-  await spines.click()
-  await expect(spines).toHaveAttribute('aria-pressed', 'true')
-  await page.reload()
-  await expect(page.getByRole('button', { name: 'Spines' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Shelf layout' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Spines/ })).toHaveCount(0)
 })

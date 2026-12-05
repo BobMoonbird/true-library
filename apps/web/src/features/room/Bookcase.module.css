@@ -77,7 +77,8 @@
   white-space: nowrap;
 }
 .lip {
-  height: 30px;
+  height: var(--lip-h, 30px);
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -144,7 +145,7 @@
     padding: 10px 10px 0;
   }
   .lip {
-    height: 36px;
+    height: var(--lip-h-phone, 36px);
   }
   .label {
     font-size: 11px;
@@ -159,4 +160,108 @@
 :global([data-format="cassette"]) .cubby.covers {
   --tl-cover-w: 60px;
   min-height: 110px;
+}
+
+/* ── Shelf builder (#55). Set on <html> by the Shell from room.shelf_edge / room.shelf_frame. ── */
+:global([data-shelf-edge="slim"]) .lip {
+  --lip-h: 24px;
+  --lip-h-phone: 30px;
+}
+:global([data-shelf-edge="slim"]) .label {
+  padding-block: 2px 1px;
+}
+:global([data-shelf-edge="chunky"]) .lip {
+  --lip-h: 42px;
+  --lip-h-phone: 46px;
+  box-shadow:
+    0 3px 0 var(--tl-wood-lo),
+    0 8px 14px -6px rgba(0, 0, 0, 0.45);
+}
+
+/* Materials with a look of their own on the shelf board */
+:global([data-wood="plywood"]) .lip {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.18), transparent 30%),
+    repeating-linear-gradient(
+      180deg,
+      var(--tl-wood-hi) 0 4px,
+      #c9a877 4px 5px,
+      var(--tl-wood) 5px 9px,
+      #a98a5d 9px 10px
+    );
+}
+:global([data-wood="painted_metal"]) .lip {
+  background: linear-gradient(var(--tl-wood-hi), var(--tl-wood) 40%, var(--tl-wood-lo));
+  border-radius: 1px;
+}
+:global([data-wood="painted_metal"]) .bookcase {
+  border-radius: 2px 2px 0 0;
+}
+:global([data-wood="plywood"]) .count,
+:global([data-wood="plywood"]) .caption {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+/* Wall shelves: no case and no backing; records stand on planks in front of the wallpaper. */
+:global(:is([data-shelf-frame="floating"], [data-shelf-frame="iron"], [data-shelf-frame="brass"])) .bookcase {
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+  gap: 0 28px;
+}
+:global(:is([data-shelf-frame="floating"], [data-shelf-frame="iron"], [data-shelf-frame="brass"]))
+  .compartment {
+  position: relative;
+  margin-bottom: 34px;
+}
+:global(:is([data-shelf-frame="floating"], [data-shelf-frame="iron"], [data-shelf-frame="brass"])) .cubby {
+  background: none;
+  box-shadow: none;
+  /* Titles under face-out covers now sit on the wallpaper, so they take the room's ink. */
+  --card-ink: var(--room-ink);
+  --card-ink-2: color-mix(in srgb, var(--room-ink) 72%, transparent);
+}
+:global(:is([data-shelf-frame="floating"], [data-shelf-frame="iron"], [data-shelf-frame="brass"])) .lip {
+  border-radius: 2px;
+  box-shadow:
+    0 2px 0 var(--tl-wood-lo),
+    0 14px 18px -10px rgba(0, 0, 0, 0.55);
+}
+:global(:is([data-shelf-frame="floating"], [data-shelf-frame="iron"], [data-shelf-frame="brass"]))
+  .emptyShelf,
+:global(:is([data-shelf-frame="floating"], [data-shelf-frame="iron"], [data-shelf-frame="brass"]))
+  .noShelves {
+  color: var(--room-ink);
+  opacity: 0.6;
+}
+/* Brackets, seen from the front: a bar under each end of the plank (never over a record) */
+:global(:is([data-shelf-frame="iron"], [data-shelf-frame="brass"])) .compartment::before,
+:global(:is([data-shelf-frame="iron"], [data-shelf-frame="brass"])) .compartment::after {
+  content: "";
+  position: absolute;
+  bottom: -26px;
+  width: 9px;
+  height: 26px;
+  border-radius: 0 0 5px 5px;
+  background:
+    radial-gradient(circle at 50% 62%, rgba(0, 0, 0, 0.45) 1.6px, transparent 2.2px),
+    linear-gradient(90deg, var(--bracket-lo), var(--bracket) 40%, var(--bracket-hi) 55%, var(--bracket-lo));
+  box-shadow: 2px 6px 8px -4px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+:global(:is([data-shelf-frame="iron"], [data-shelf-frame="brass"])) .compartment::before {
+  left: 12%;
+}
+:global(:is([data-shelf-frame="iron"], [data-shelf-frame="brass"])) .compartment::after {
+  right: 12%;
+}
+:global([data-shelf-frame="iron"]) .compartment {
+  --bracket: #2a2826;
+  --bracket-hi: #4a4743;
+  --bracket-lo: #141312;
+}
+:global([data-shelf-frame="brass"]) .compartment {
+  --bracket: #b88a3e;
+  --bracket-hi: #e6c27a;
+  --bracket-lo: #7d5b24;
 }

@@ -1,4 +1,4 @@
-import type { Format, Wallpaper, Wood } from '@tl/core'
+import type { Format, ShelfEdge, ShelfFrame, ShelfLayout, Wallpaper, Wood } from '@tl/core'
 import { wallpapers, wood as woodTokens } from '@tl/ui'
 import { db } from '../../data/db-instance'
 import { useRoom } from '../../data/hooks'
@@ -17,12 +17,32 @@ const WOODS: [Wood, string][] = [
   ['walnut', 'Walnut'],
   ['oak', 'Oak'],
   ['ash', 'White ash'],
+  ['cherry', 'Cherry'],
+  ['ebonised_oak', 'Ebonised oak'],
+  ['plywood', 'Plywood'],
+  ['painted_metal', 'Painted metal'],
+]
+const VIEWS: [ShelfLayout, string, string][] = [
+  ['covers', 'Covers', 'face-out'],
+  ['spines', 'Spines', 'spine-out'],
+  ['bin', 'Flip bin', 'flip through'],
+]
+const FRAMES: [ShelfFrame, string, string][] = [
+  ['cabinet', 'Cabinet', 'closed case'],
+  ['floating', 'Floating', 'hidden brackets'],
+  ['iron', 'Iron', 'black brackets'],
+  ['brass', 'Brass', 'brass brackets'],
+]
+const EDGES: [ShelfEdge, string][] = [
+  ['slim', 'Slim'],
+  ['standard', 'Standard'],
+  ['chunky', 'Chunky'],
 ]
 
 /**
- * Style (UX spec §11): wallpaper, format, furniture wood and the side B pause. Every choice is
- * stored on the room right away, so the room behind the sheet changes as you tap.
- * Shelf layout is not here: it lives in the room header.
+ * Style (UX spec §11): wallpaper, shelf view, format, furniture material, shelf builder and the
+ * side B pause. Every choice is stored on the room right away, so the room behind the sheet changes
+ * as you tap. The shelf view moved here from the room header (#58).
  */
 export function StyleSheet({ onClose }: { onClose: () => void }) {
   const room = useRoom()
@@ -58,6 +78,23 @@ export function StyleSheet({ onClose }: { onClose: () => void }) {
           </fieldset>
 
           <fieldset className={s.group}>
+            <legend className={s.h4}>Shelf view</legend>
+            <div className={s.seg}>
+              {VIEWS.map(([id, name, note]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={room?.layout === id}
+                  onClick={() => set({ layout: id })}
+                >
+                  {name}
+                  <small>{note}</small>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className={s.group}>
             <legend className={s.h4}>Format</legend>
             <div className={s.seg}>
               {FORMATS.map((f) => (
@@ -77,7 +114,7 @@ export function StyleSheet({ onClose }: { onClose: () => void }) {
 
           <fieldset className={s.group}>
             <legend className={s.h4}>Furniture</legend>
-            <div className={s.seg}>
+            <div className={`${s.seg} ${s.four}`}>
               {WOODS.map(([id, name]) => (
                 <button
                   key={id}
@@ -92,6 +129,40 @@ export function StyleSheet({ onClose }: { onClose: () => void }) {
                     }}
                     aria-hidden="true"
                   />
+                  {name}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className={s.group}>
+            <legend className={s.h4}>Shelves</legend>
+            <div className={`${s.seg} ${s.four}`}>
+              {FRAMES.map(([id, name, note]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={room?.shelf_frame === id}
+                  onClick={() => set({ shelf_frame: id })}
+                >
+                  {name}
+                  <small>{note}</small>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className={s.group}>
+            <legend className={s.h4}>Shelf thickness</legend>
+            <div className={s.seg}>
+              {EDGES.map(([id, name]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={room?.shelf_edge === id}
+                  onClick={() => set({ shelf_edge: id })}
+                >
+                  <span className={s.edge} data-edge={id} aria-hidden="true" />
                   {name}
                 </button>
               ))}

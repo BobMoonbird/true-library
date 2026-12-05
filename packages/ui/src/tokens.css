@@ -87,6 +87,30 @@
   --tl-wood-lo: #B29B77;
 }
 
+[data-wood='cherry'] {
+  --tl-wood: #8E3F2A;
+  --tl-wood-hi: #A9563C;
+  --tl-wood-lo: #5E2618;
+}
+
+[data-wood='ebonised_oak'] {
+  --tl-wood: #2B2624;
+  --tl-wood-hi: #433B37;
+  --tl-wood-lo: #161311;
+}
+
+[data-wood='plywood'] {
+  --tl-wood: #D9BF93;
+  --tl-wood-hi: #E8D3AE;
+  --tl-wood-lo: #B89A6C;
+}
+
+[data-wood='painted_metal'] {
+  --tl-wood: #4E6458;
+  --tl-wood-hi: #647B6E;
+  --tl-wood-lo: #34453C;
+}
+
 [data-format='cd'] {
   --tl-spine-h: 108px;
   --tl-face-w: 108px;

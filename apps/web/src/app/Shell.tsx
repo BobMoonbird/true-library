@@ -35,7 +35,9 @@ export function Shell() {
   useEffect(() => {
     document.documentElement.dataset.format = room?.format ?? 'vinyl'
     document.documentElement.dataset.wood = room?.wood ?? 'walnut'
-  }, [room?.format, room?.wood])
+    document.documentElement.dataset.shelfFrame = room?.shelf_frame ?? 'cabinet'
+    document.documentElement.dataset.shelfEdge = room?.shelf_edge ?? 'standard'
+  }, [room?.format, room?.wood, room?.shelf_frame, room?.shelf_edge])
 
   return (
     <div className={s.app}>

@@ -45,29 +45,6 @@
   align-items: center;
   flex-wrap: wrap;
 }
-.vseg {
-  margin: 0;
-  min-width: 0;
-  border: 0;
-  display: flex;
-  background: rgba(251, 248, 242, 0.92);
-  border-radius: var(--tl-radius-pill);
-  padding: 3px;
-  gap: 2px;
-  color: var(--tl-ink);
-}
-.vseg button {
-  font-size: 13px;
-  font-weight: 600;
-  padding: 0 13px;
-  min-height: 36px;
-  border-radius: var(--tl-radius-pill);
-  color: var(--tl-ink-2);
-}
-.vseg button[aria-pressed="true"] {
-  background: var(--tl-ink);
-  color: var(--tl-paper);
-}
 .search {
   display: flex;
   align-items: center;
