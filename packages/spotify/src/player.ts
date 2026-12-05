@@ -95,6 +95,8 @@ export class RemoteSpotifyPlayer implements Player {
       strategy?: StackStrategy
       pollMs?: number
       deviceId?: () => string | undefined
+      /** The chosen device is gone (404 with its device_id); the command was retried without it. */
+      onDeviceLost?: () => void
     } = {},
   ) {
     this.state$ = pollingState(() => this.client.playbackState().then(toNowPlaying), opts.pollMs ?? 5000)
@@ -104,12 +106,27 @@ export class RemoteSpotifyPlayer implements Player {
     return this.opts.deviceId?.()
   }
 
+  /**
+   * Run a player command on the chosen device. If Spotify says that device is gone (the app
+   * restarted and got a new id), forget it and try once more on whatever device is active (#59).
+   */
+  protected async onDevice<T>(command: (deviceId: string | undefined) => Promise<T>): Promise<T> {
+    const deviceId = this.device()
+    try {
+      return await command(deviceId)
+    } catch (e) {
+      if (!(e instanceof NoActiveDeviceError) || deviceId === undefined) throw e
+      this.opts.onDeviceLost?.()
+      return command(undefined)
+    }
+  }
+
   async play(items: readonly Playable[], startAt = 0): Promise<PlayResult> {
     const list = items.slice(startAt)
     const first = list[0]
     if (!first) return { skipped: [] }
     if (list.length === 1) {
-      await this.client.play({ context_uri: first.uri }, this.device())
+      await this.onDevice((d) => this.client.play({ context_uri: first.uri }, d))
       return { skipped: [] }
     }
 
@@ -127,7 +144,7 @@ export class RemoteSpotifyPlayer implements Player {
 
     const max = (this.opts.strategy ?? DEFAULT_STACK_STRATEGY).maxUrisPerPlay
     const target: PlayTarget = { uris: uris.slice(0, max) }
-    await this.client.play(target, this.device())
+    await this.onDevice((d) => this.client.play(target, d))
     for (const uri of uris.slice(max)) await this.client.queue(uri, this.device())
     return { skipped }
   }
@@ -141,19 +158,19 @@ export class RemoteSpotifyPlayer implements Player {
   }
 
   playFrom(contextUri: string, trackUri: string): Promise<void> {
-    return this.client.play({ context_uri: contextUri, offset: { uri: trackUri } }, this.device())
+    return this.onDevice((d) => this.client.play({ context_uri: contextUri, offset: { uri: trackUri } }, d))
   }
   resume(): Promise<void> {
-    return this.client.resume(this.device())
+    return this.onDevice((d) => this.client.resume(d))
   }
   pause(): Promise<void> {
-    return this.client.pause(this.device())
+    return this.onDevice((d) => this.client.pause(d))
   }
   next(): Promise<void> {
-    return this.client.next(this.device())
+    return this.onDevice((d) => this.client.next(d))
   }
   previous(): Promise<void> {
-    return this.client.previous(this.device())
+    return this.onDevice((d) => this.client.previous(d))
   }
 }
 

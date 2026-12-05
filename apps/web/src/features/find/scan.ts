@@ -1,6 +1,8 @@
+import { problemOf } from '@tl/spotify'
 import { useEffect } from 'react'
 import { create } from 'zustand'
 import { db } from '../../data/db-instance'
+import { NOT_ALLOWLISTED } from '../../session/problems'
 import { applyScan, readSaved, type Scan, type ScanProgress, writeContext } from './library'
 import { type FindSource, useFindSource } from './source'
 
@@ -39,7 +41,9 @@ export function runScan(source: FindSource): Promise<Scan | null> {
       useScan.setState({ status: 'done', scan, scannedAt: Date.now(), progress: null })
       return scan
     } catch (e) {
-      useScan.setState({ status: 'error', progress: null, error: e instanceof Error ? e.message : String(e) })
+      const error =
+        problemOf(e) === 'not-allowlisted' ? NOT_ALLOWLISTED : e instanceof Error ? e.message : String(e)
+      useScan.setState({ status: 'error', progress: null, error })
       return null
     } finally {
       running = null
