@@ -64,9 +64,66 @@
 .cubby.covers {
   gap: 18px;
 }
+/* Bins as a crate digger (#51): a wooden crate with slatted sides and a front board below the
+   sleeves (never in front of them: nothing covers the art), and a divider card up front. */
 .cubby.bin {
-  padding-top: 26px;
+  padding-top: 34px;
   padding-right: calc(var(--tl-cover-w) * 0.7);
+  padding-bottom: 28px;
+  align-items: flex-end;
+  background:
+    linear-gradient(
+      180deg,
+      transparent calc(100% - 20px),
+      var(--tl-wood-hi) calc(100% - 20px),
+      var(--tl-wood) calc(100% - 5px),
+      var(--tl-wood-lo) calc(100% - 5px)
+    ),
+    repeating-linear-gradient(90deg, transparent 0 46px, rgba(0, 0, 0, 0.2) 46px 48px),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.32)), var(--tl-wood-lo);
+  background-attachment: local, local, scroll, scroll;
+}
+.divider {
+  flex: none;
+  position: relative;
+  align-self: flex-end;
+  width: calc(var(--tl-cover-w) * 0.8);
+  height: calc(var(--tl-cover-w) * 1.02);
+  margin-right: calc(var(--tl-cover-w) * -0.26);
+  /* keep the name clear of the first sleeve, which overlaps the divider's right side */
+  padding: 10px calc(var(--tl-cover-w) * 0.26 + 4px) 10px 8px;
+  display: flex;
+  align-items: flex-end;
+  background: #e9dfc9;
+  color: #2a241e;
+  border-radius: 2px;
+  box-shadow: -6px 0 12px -6px rgba(0, 0, 0, 0.7);
+  transform: rotate(-3deg);
+  transform-origin: bottom center;
+  pointer-events: none;
+}
+.tab {
+  position: absolute;
+  top: -15px;
+  left: 6px;
+  max-width: calc(100% - 12px);
+  padding: 3px 7px 5px;
+  border-radius: 4px 4px 0 0;
+  background: #e9dfc9;
+  font-family: var(--tl-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dividerName {
+  font-family: var(--tl-font-hand);
+  font-size: 16px;
+  line-height: 1.05;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 .emptyShelf {
   align-self: center;
