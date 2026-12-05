@@ -1,0 +1,29 @@
+/* "Sign in again" card (#43): floats under the top bar, never covers the whole room. */
+.notice {
+  position: fixed;
+  top: calc(var(--tl-topbar-h) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, calc(100vw - 24px));
+  background: var(--tl-card);
+  border: 1px solid var(--tl-line);
+  border-radius: 16px;
+  box-shadow: var(--tl-shadow-card);
+  padding: 16px 18px;
+  z-index: 55;
+}
+.title {
+  font-size: 16px;
+  font-weight: 800;
+  margin: 0 0 4px;
+}
+.body {
+  font-size: 14px;
+  color: var(--tl-ink-2);
+  margin: 0 0 12px;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
