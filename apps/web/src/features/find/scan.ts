@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { create } from 'zustand'
 import { db } from '../../data/db-instance'
-import { applyScan, readSaved, type Scan, type ScanProgress, writeContext } from './library'
+import { clearCheckpoint, scanWithCheckpoint } from './checkpoint'
+import { applyScan, type Scan, type ScanProgress, writeContext } from './library'
 import { type FindSource, useFindSource } from './source'
 
 /** Resync while the app is open (docs/04 "Import and resync"): on open and every 30 minutes. */
@@ -13,6 +14,8 @@ interface ScanState {
   scan: Scan | null
   scannedAt: number | null
   error: string | null
+  /** Started from Find (the user is waiting on it), not a quiet background resync. */
+  foreground: boolean
 }
 
 export const useScan = create<ScanState>(() => ({
@@ -21,21 +24,25 @@ export const useScan = create<ScanState>(() => ({
   scan: null,
   scannedAt: null,
   error: null,
+  foreground: false,
 }))
 
 let running: Promise<Scan | null> | null = null
 
 /**
  * Read the whole Spotify library and apply it (refresh + ghosts, no new arrivals). One scan at a
- * time; a second caller gets the running one.
+ * time; a second caller gets the running one. It runs outside any screen, so leaving Find doesn't
+ * stop it, and an interrupted scan resumes from its checkpoint.
  */
-export function runScan(source: FindSource): Promise<Scan | null> {
+export function runScan(source: FindSource, opts: { foreground?: boolean } = {}): Promise<Scan | null> {
+  if (opts.foreground) useScan.setState({ foreground: true })
   if (running) return running
-  useScan.setState({ status: 'scanning', progress: null, error: null })
+  useScan.setState({ status: 'scanning', progress: null, error: null, foreground: !!opts.foreground })
   running = (async () => {
     try {
-      const scan = await readSaved(source, (progress) => useScan.setState({ progress }))
+      const scan = await scanWithCheckpoint(db, source, (progress) => useScan.setState({ progress }))
       await applyScan(db, scan, await writeContext(db))
+      await clearCheckpoint(db)
       useScan.setState({ status: 'done', scan, scannedAt: Date.now(), progress: null })
       return scan
     } catch (e) {
@@ -50,7 +57,15 @@ export function runScan(source: FindSource): Promise<Scan | null> {
 
 /** Forget the scan (sign-out, or after a demo reset). */
 export function resetScan(): void {
-  useScan.setState({ status: 'idle', progress: null, scan: null, scannedAt: null, error: null })
+  useScan.setState({
+    status: 'idle',
+    progress: null,
+    scan: null,
+    scannedAt: null,
+    error: null,
+    foreground: false,
+  })
+  void clearCheckpoint(db)
 }
 
 /** Keeps the library in step with Spotify while the app is open. Mounted once, in the shell. */
