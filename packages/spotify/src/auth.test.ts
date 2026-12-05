@@ -112,11 +112,98 @@ describe('accessToken', () => {
   test('signs out when the refresh token is rejected', async () => {
     const store = memoryAuthStore({ tokens: tokens(0) })
     server.use(http.post(TOKEN_URL, () => HttpResponse.json({ error: 'invalid_grant' }, { status: 400 })))
-    await expect(make(store).accessToken()).rejects.toMatchObject({ code: 'refresh-failed' })
+    let lost = 0
+    const auth = new SpotifyAuth({
+      clientId: 'cid',
+      redirectUri: REDIRECT,
+      store,
+      now: () => 1_000_000,
+      onSessionLost: () => lost++,
+    })
+    await expect(auth.accessToken()).rejects.toMatchObject({ code: 'refresh-failed' })
     expect(await store.getTokens()).toBeNull()
+    expect(lost).toBe(1)
+  })
+
+  test('a forced refresh uses a token another caller already refreshed', async () => {
+    const store = memoryAuthStore({ tokens: tokens(1_000_000 + 30 * 60_000) })
+    let calls = 0
+    server.use(
+      http.post(TOKEN_URL, () => {
+        calls++
+        return HttpResponse.json({ access_token: 'new', refresh_token: 'R2', expires_in: 3600, scope: 's' })
+      }),
+    )
+    const auth = make(store)
+    expect(await auth.accessToken(true)).toBe('new')
+    expect(calls).toBe(1)
+    expect((await store.getTokens())?.refresh_token).toBe('R2')
+  })
+
+  test('keeps the session when the refresh token was replaced while the request was in flight', async () => {
+    const store = memoryAuthStore({ tokens: tokens(0) })
+    server.use(
+      http.post(TOKEN_URL, async () => {
+        // Another tab (without the lock) rotated the token meanwhile.
+        await store.setTokens({ access_token: 'theirs', refresh_token: 'R9', expires_at: 9e9, scope: 's' })
+        return HttpResponse.json({ error: 'invalid_grant' }, { status: 400 })
+      }),
+    )
+    let lost = 0
+    const auth = new SpotifyAuth({
+      clientId: 'cid',
+      redirectUri: REDIRECT,
+      store,
+      now: () => 1_000_000,
+      onSessionLost: () => lost++,
+    })
+    expect(await auth.accessToken()).toBe('theirs')
+    expect(lost).toBe(0)
   })
 
   test('throws when not signed in', async () => {
     await expect(make().accessToken()).rejects.toMatchObject({ code: 'not-signed-in' })
+  })
+})
+
+describe('two tabs (#43)', () => {
+  /** A Spotify that rotates the refresh token on every refresh and rejects the old one. */
+  function rotatingSpotify() {
+    let current = 'R1'
+    let n = 0
+    const seen: string[] = []
+    server.use(
+      http.post(TOKEN_URL, async ({ request }) => {
+        const rt = new URLSearchParams(await request.text()).get('refresh_token') ?? ''
+        seen.push(rt)
+        // Let the other tab's request start before this one answers.
+        await new Promise((r) => setTimeout(r, 10))
+        if (rt !== current) return HttpResponse.json({ error: 'invalid_grant' }, { status: 400 })
+        n++
+        current = `R${n + 1}`
+        return HttpResponse.json({
+          access_token: `A${n + 1}`,
+          refresh_token: current,
+          expires_in: 3600,
+          scope: 's',
+        })
+      }),
+    )
+    return seen
+  }
+  const shared = () =>
+    memoryAuthStore({
+      tokens: { access_token: 'A1', refresh_token: 'R1', expires_at: 1_000_000, scope: 's' },
+    })
+  const tab = (store: ReturnType<typeof memoryAuthStore>) =>
+    new SpotifyAuth({ clientId: 'cid', redirectUri: REDIRECT, store, now: () => 1_000_000 })
+
+  test('two tabs refreshing at once both stay signed in, with one refresh', async () => {
+    const seen = rotatingSpotify()
+    const store = shared()
+    const [a, b] = [tab(store), tab(store)]
+    expect(await Promise.all([a.accessToken(), b.accessToken()])).toEqual(['A2', 'A2'])
+    expect(seen).toEqual(['R1'])
+    expect(await store.getTokens()).toMatchObject({ access_token: 'A2', refresh_token: 'R2' })
   })
 })

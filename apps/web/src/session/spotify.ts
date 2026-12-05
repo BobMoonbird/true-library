@@ -9,10 +9,23 @@ const CLIENT_ID = import.meta.env.VITE_SPOTIFY_CLIENT_ID || 'fa3705e05d4a463b89a
 export const REDIRECT_URI: string =
   import.meta.env.VITE_SPOTIFY_REDIRECT_URI || `${location.origin}${import.meta.env.BASE_URL}`
 
+type SessionLostListener = () => void
+const lostListeners = new Set<SessionLostListener>()
+
+/** Called when Spotify rejects the refresh token and the tokens are cleared (#43). */
+export function onSessionLost(fn: SessionLostListener): () => void {
+  lostListeners.add(fn)
+  return () => lostListeners.delete(fn)
+}
+
+/** Refreshes are serialised across tabs with the Web Locks API (SpotifyAuth's default lock). */
 export const auth = new SpotifyAuth({
   clientId: CLIENT_ID,
   redirectUri: REDIRECT_URI,
   store: dexieAuthStore(db),
+  onSessionLost: () => {
+    for (const fn of lostListeners) fn()
+  },
 })
 
 export const spotify = new SpotifyClient(new SpotifyHttp({ token: (force) => auth.accessToken(force) }))

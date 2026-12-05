@@ -35,9 +35,9 @@ export function TopBar() {
           <span className={s.avatar} title={session.user?.display_name ?? 'Signed in with Spotify'}>
             {(session.user?.display_name ?? '♪').slice(0, 1).toUpperCase()}
           </span>
-        ) : session.status === 'signed-out' ? (
+        ) : session.status === 'signed-out' || session.status === 'expired' ? (
           <button type="button" className="btn sm dark" onClick={() => void signIn()}>
-            Sign in with Spotify
+            {session.status === 'expired' ? 'Sign in again' : 'Sign in with Spotify'}
           </button>
         ) : null}
       </div>

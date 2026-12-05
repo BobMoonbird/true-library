@@ -48,6 +48,38 @@ export class AuthError extends Error {
   }
 }
 
+/**
+ * Runs `fn` while holding a lock that every tab of the app shares, so only one tab refreshes at a
+ * time. Spotify may rotate the refresh token, so two tabs refreshing at once would leave one of
+ * them holding a dead token (#43).
+ */
+export type AuthLock = <T>(fn: () => Promise<T>) => Promise<T>
+
+const LOCK_NAME = 'tl-spotify-token-refresh'
+
+/** In-process fallback: a promise chain per lock name. */
+const localQueues = new Map<string, Promise<unknown>>()
+function localLock<T>(name: string, fn: () => Promise<T>): Promise<T> {
+  const prev = localQueues.get(name) ?? Promise.resolve()
+  const run = prev.then(fn, fn)
+  const tail = run.catch(() => undefined)
+  localQueues.set(name, tail)
+  void tail.then(() => {
+    if (localQueues.get(name) === tail) localQueues.delete(name)
+  })
+  return run
+}
+
+interface WebLocks {
+  request<T>(name: string, cb: () => Promise<T>): Promise<T>
+}
+
+/** Web Locks API when the platform has it (every current browser, Safari 15.4+), else in-process. */
+export const defaultAuthLock: AuthLock = (fn) => {
+  const locks = (globalThis as { navigator?: { locks?: WebLocks } }).navigator?.locks
+  return locks ? locks.request(LOCK_NAME, fn) : localLock(LOCK_NAME, fn)
+}
+
 export interface AuthOptions {
   clientId: string
   /** Must equal a registered redirect URI exactly (ADR-001: origin + BASE_URL). */
@@ -55,6 +87,10 @@ export interface AuthOptions {
   store: AuthStore
   fetch?: typeof fetch
   now?: () => number
+  /** Cross-tab lock around refreshes. Defaults to the Web Locks API. */
+  lock?: AuthLock
+  /** Called when the tokens are gone for good (Spotify rejected the refresh token). */
+  onSessionLost?: () => void
 }
 
 interface TokenResponse {
@@ -71,11 +107,13 @@ interface TokenResponse {
 export class SpotifyAuth {
   private readonly fetch: typeof fetch
   private readonly now: () => number
+  private readonly lock: AuthLock
   private refreshing: Promise<Tokens> | null = null
 
   constructor(private readonly opts: AuthOptions) {
     this.fetch = opts.fetch ?? globalThis.fetch.bind(globalThis)
     this.now = opts.now ?? Date.now
+    this.lock = opts.lock ?? defaultAuthLock
   }
 
   /** Returns the Spotify authorize URL; the caller navigates to it. */
@@ -136,26 +174,46 @@ export class SpotifyAuth {
   async accessToken(force = false): Promise<string> {
     const t = await this.opts.store.getTokens()
     if (!t) throw new AuthError('Not signed in', 'not-signed-in')
-    if (!force && t.expires_at - this.now() > REFRESH_MARGIN_MS) return t.access_token
-    return (await this.refresh(t)).access_token
+    if (!force && !this.expiring(t)) return t.access_token
+    return (await this.refresh(t, force)).access_token
   }
 
-  /** One refresh at a time, shared by every caller that needs it. */
-  private refresh(t: Tokens): Promise<Tokens> {
-    this.refreshing ??= this.tokenRequest(
-      { grant_type: 'refresh_token', refresh_token: t.refresh_token },
-      'refresh-failed',
-    )
-      .then((res) => this.save(res, t))
-      .catch(async (e) => {
-        // A rejected refresh token means the user must sign in again.
-        if (e instanceof AuthError && e.message.includes('invalid_grant'))
+  private expiring(t: Tokens): boolean {
+    return t.expires_at - this.now() <= REFRESH_MARGIN_MS
+  }
+
+  /**
+   * One refresh at a time: shared by every caller in this tab, and serialised across tabs by the
+   * lock. Inside the lock the tokens are read again, because another tab may have refreshed (and
+   * rotated the refresh token) while this one waited.
+   */
+  private refresh(seen: Tokens, force: boolean): Promise<Tokens> {
+    this.refreshing ??= this.lock(async () => {
+      const current = await this.opts.store.getTokens()
+      if (!current) throw new AuthError('Not signed in', 'not-signed-in')
+      // Someone else already refreshed: use their tokens instead of spending the refresh token.
+      if (current.access_token !== seen.access_token && !this.expiring(current)) return current
+      if (!force && !this.expiring(current)) return current
+      try {
+        const res = await this.tokenRequest(
+          { grant_type: 'refresh_token', refresh_token: current.refresh_token },
+          'refresh-failed',
+        )
+        return await this.save(res, current)
+      } catch (e) {
+        // A rejected refresh token means the user must sign in again, unless the tokens changed
+        // underneath us (a tab without the lock, or a new sign-in) in the meantime.
+        if (e instanceof AuthError && e.message.includes('invalid_grant')) {
+          const now = await this.opts.store.getTokens()
+          if (now && now.refresh_token !== current.refresh_token) return now
           await this.opts.store.setTokens(null)
+          this.opts.onSessionLost?.()
+        }
         throw e
-      })
-      .finally(() => {
-        this.refreshing = null
-      })
+      }
+    }).finally(() => {
+      this.refreshing = null
+    })
     return this.refreshing
   }
 
