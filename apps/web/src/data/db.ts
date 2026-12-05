@@ -19,6 +19,29 @@ import Dexie, { type Table } from 'dexie'
 /** Local outbox row: a change-log entry waiting to be pushed by M2 sync. */
 export type OutboxEntry = ChangeLogEntry & { seq?: number }
 
+/**
+ * The room's own photo as the wall (#54). Device-only: never synced, never exported, so it has
+ * no change-log entry and is not in @tl/core's schema.
+ */
+export interface WallPhoto {
+  room_id: string
+  /** Changes when a new photo is picked; keys the object URL so reframing doesn't reload it. */
+  photo_id: string
+  /** Downscaled JPEG (long edge at most 2400 px). */
+  blob: Blob
+  width: number
+  height: number
+  /** Focal point in percent (0–100) and zoom (1–3); see features/style/wallPhoto.ts. */
+  x: number
+  y: number
+  zoom: number
+  /** Black veil over the photo (0–1), measured from the photo so shelves and pale ink stay readable. */
+  dim: number
+  /** Off shows the room's wallpaper again without forgetting the photo. */
+  on: boolean
+  updated_at: number
+}
+
 export interface MetaRow {
   key: string
   value: unknown
@@ -41,6 +64,8 @@ export class LibraryDB extends Dexie {
   outbox!: Table<OutboxEntry, number>
   /** Device id, user id, Spotify tokens, sync timestamps. Never exported. */
   meta!: Table<MetaRow, string>
+  /** Device-only, see WallPhoto. */
+  wall_photos!: Table<WallPhoto, string>
 
   constructor(name = 'true-library') {
     super(name)
@@ -58,6 +83,8 @@ export class LibraryDB extends Dexie {
       outbox: '++seq',
       meta: 'key',
     })
+    // v2 (#54): the room's own photo, kept on this device only.
+    this.version(2).stores({ wall_photos: 'room_id' })
   }
 }
 

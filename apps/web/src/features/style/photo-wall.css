@@ -1,0 +1,92 @@
+/* Photo wallpaper (#54). Global (tl-photo-*) so the layer can sit in any .tl-wall. */
+
+/* The photo covers the screen, not the whole scroll height: it stays put while shelves scroll. */
+.tl-photo-wall {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  max-height: 100%;
+  overflow: hidden;
+  background: #111;
+}
+.tl-photo-wall img,
+.tl-photo-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+.tl-photo-wall img {
+  /* A little extra scale hides the soft edge the blur leaves. */
+  transform: scale(calc(var(--zoom, 1) * 1.06));
+  filter: blur(6px) saturate(0.9);
+}
+/* The veil: measured per photo (--dim), a touch heavier at the top where the room title sits. */
+.tl-photo-wall::after,
+.tl-photo-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(rgba(0, 0, 0, 0.18), transparent 30%), rgba(0, 0, 0, var(--dim, 0.5));
+}
+/* The veil always makes the wall dark, so the room's own ink turns pale (as on dark wallpapers). */
+:has(> .tl-wall > .tl-photo-wall) {
+  --room-ink: var(--tl-paper);
+  --tl-room-ink: var(--tl-paper);
+}
+
+/* Style sheet controls. */
+.tl-photo-pick {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+}
+.tl-photo-frame {
+  display: block;
+  padding: 0;
+  border: 0;
+  position: relative;
+  /* Screen-shaped (aspect-ratio set inline), at most 240 px tall. */
+  width: min(100%, calc(240px * var(--aspect, 1.6)));
+  margin: 0 auto;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #111;
+  cursor: grab;
+  touch-action: none;
+}
+.tl-photo-frame:active {
+  cursor: grabbing;
+}
+.tl-photo-frame img {
+  transform: scale(var(--zoom, 1));
+}
+/* In the frame the veil is lighter: you are framing the photo, not reading over it. */
+.tl-photo-frame::after {
+  opacity: 0.45;
+}
+.tl-photo-frame:focus-visible {
+  outline: 2px solid var(--tl-accent);
+  outline-offset: 2px;
+}
+.tl-photo-zoom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tl-ink-2);
+}
+.tl-photo-zoom input {
+  flex: 1;
+  accent-color: var(--tl-ink);
+}
+.tl-photo-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

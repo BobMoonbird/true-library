@@ -14,6 +14,7 @@ import {
   usePlayback,
 } from '../player/usePlayback'
 import { Cover } from '../records/Cover'
+import { WallPhotoLayer } from '../style/PhotoWall'
 import s from './PlayScreen.module.css'
 import { stackWithUndo } from './register'
 
@@ -29,6 +30,7 @@ export function PlayScreen() {
         data-wallpaper={room?.wallpaper ?? 'living_room'}
         aria-hidden="true"
       >
+        <WallPhotoLayer roomId={room?.id} />
         <div className="tl-floor" />
       </div>
       <h1 className="sr-only">Play</h1>

@@ -6,6 +6,7 @@ import { type ShelfLayout, useUi } from '../../state/ui'
 import { Icon } from '../../ui/Icon'
 import { SideZone, SleeveStand, Turntable } from '../player/Furniture'
 import { usePlayback } from '../player/usePlayback'
+import { WallPhotoLayer } from '../style/PhotoWall'
 import { Bookcase } from './Bookcase'
 import { StackObject, TableObject } from './Objects'
 import s from './Room.module.css'
@@ -82,6 +83,7 @@ export function RoomScreen() {
         data-wallpaper={room?.wallpaper ?? 'living_room'}
         aria-hidden="true"
       >
+        <WallPhotoLayer roomId={room?.id} />
         <div className="tl-floor" />
       </div>
 

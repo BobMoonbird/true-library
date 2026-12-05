@@ -3,6 +3,7 @@ import { wallpapers, wood as woodTokens } from '@tl/ui'
 import { db } from '../../data/db-instance'
 import { useRoom } from '../../data/hooks'
 import { Sheet } from '../../ui/Sheet'
+import { PhotoWall } from './PhotoWall'
 import s from './StyleSheet.module.css'
 import { type StylePatch, updateRoomStyle } from './updateRoom'
 
@@ -53,6 +54,7 @@ export function StyleSheet({ onClose }: { onClose: () => void }) {
                 </button>
               ))}
             </div>
+            {room && <PhotoWall roomId={room.id} />}
           </fieldset>
 
           <fieldset className={s.group}>
