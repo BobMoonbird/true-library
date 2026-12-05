@@ -12,8 +12,9 @@ import {
 
 /** What the importer needs from Spotify (SpotifyClient satisfies it; tests pass a fake). */
 export interface ImportSource {
-  savedAlbums(): AsyncIterable<Paging<SavedAlbum>>
-  playlists(): AsyncIterable<Paging<Playlist>>
+  /** Pages from `offset` on (default 0), so an interrupted scan can pick up where it stopped. */
+  savedAlbums(offset?: number): AsyncIterable<Paging<SavedAlbum>>
+  playlists(offset?: number): AsyncIterable<Paging<Playlist>>
 }
 
 export type ImportMode =

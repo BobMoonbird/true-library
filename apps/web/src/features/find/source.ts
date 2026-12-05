@@ -1,4 +1,4 @@
-import type { SearchResults } from '@tl/spotify'
+import type { Playlist, SavedAlbum, SearchResults } from '@tl/spotify'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { getMeta } from '../../data/db'
 import { db } from '../../data/db-instance'
@@ -17,8 +17,8 @@ export interface FindSource extends ImportSource {
 }
 
 export const spotifySource: FindSource = {
-  savedAlbums: () => spotify.savedAlbums(),
-  playlists: () => spotify.playlists(),
+  savedAlbums: (offset = 0) => spotify.pages<SavedAlbum>('/me/albums', { limit: 50, offset }),
+  playlists: (offset = 0) => spotify.pages<Playlist>('/me/playlists', { limit: 50, offset }),
   search: (q, offset) => spotify.search(q, { offset }),
   saveToLibrary: (uris) => spotify.saveToLibrary(uris),
   demo: false,

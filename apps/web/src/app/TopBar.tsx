@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { ScanPill } from '../features/find/ScanPill'
 import { signIn } from '../session/spotify'
 import { useSession } from '../session/useSession'
 import { useUi } from '../state/ui'
@@ -28,6 +29,7 @@ export function TopBar() {
         ))}
       </nav>
       <div className={s.right}>
+        <ScanPill className={s.pill ?? ''} />
         <button type="button" className={s.pill} onClick={() => openSheet({ kind: 'style' })}>
           <Icon name="style" size={16} /> Style
         </button>
