@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { wallpapers } from '@tl/ui'
 import { useEffect, useMemo } from 'react'
 import { groupByPlace, useLiveRecords, useRoom, useShelves, useStackItems } from '../../data/hooks'
-import { type ShelfLayout, useUi } from '../../state/ui'
+import { useUi } from '../../state/ui'
 import { Icon } from '../../ui/Icon'
 import { SideZone, SleeveStand, Turntable } from '../player/Furniture'
 import { usePlayback } from '../player/usePlayback'
@@ -11,18 +11,12 @@ import { StackObject, TableObject } from './Objects'
 import s from './Room.module.css'
 import { matchesRoomQuery } from './search'
 
-const LAYOUTS: [ShelfLayout, string][] = [
-  ['spines', 'Spines'],
-  ['covers', 'Covers'],
-  ['bin', 'Flip bin'],
-]
-
 export function RoomScreen() {
   const room = useRoom()
   const shelves = useShelves(room?.id)
   const records = useLiveRecords()
   const stackItems = useStackItems()
-  const { layout, setLayout, roomQuery, setRoomQuery, openDock, openSheet } = useUi()
+  const { roomQuery, setRoomQuery, openDock, openSheet } = useUi()
   const playback = usePlayback()
   const navigate = useNavigate()
 
@@ -94,13 +88,6 @@ export function RoomScreen() {
         </div>
         {!empty && (
           <div className={s.tools}>
-            <fieldset className={s.vseg} aria-label="Shelf layout">
-              {LAYOUTS.map(([k, name]) => (
-                <button key={k} type="button" aria-pressed={layout === k} onClick={() => setLayout(k)}>
-                  {name}
-                </button>
-              ))}
-            </fieldset>
             <label className={s.search}>
               <Icon name="find" size={18} />
               <input
@@ -175,7 +162,7 @@ export function RoomScreen() {
             <Bookcase
               shelves={shelves ?? []}
               byShelf={byPlace}
-              layout={layout}
+              layout={room?.layout ?? 'covers'}
               marksFor={marksFor}
               onOpenRecord={openRecord}
               onOpenShelf={(shelfId) => openSheet({ kind: 'shelf', shelfId })}

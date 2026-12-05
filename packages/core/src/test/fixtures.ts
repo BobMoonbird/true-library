@@ -13,6 +13,9 @@ export function room(over: Partial<Room> = {}): Room {
     format: 'vinyl',
     wood: 'walnut',
     side_b_pause: true,
+    layout: 'covers',
+    shelf_frame: 'cabinet',
+    shelf_edge: 'standard',
     updated_at: T0,
     ...over,
   }

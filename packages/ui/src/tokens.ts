@@ -26,6 +26,12 @@ export const wood: Record<Wood, { wood: string; 'wood-hi': string; 'wood-lo': st
   walnut: { wood: '#6B4429', 'wood-hi': '#86593A', 'wood-lo': '#43291A' },
   oak: { wood: '#B4834F', 'wood-hi': '#CB9C68', 'wood-lo': '#8A5E33' },
   ash: { wood: '#D3C09E', 'wood-hi': '#E5D7BC', 'wood-lo': '#B29B77' },
+  cherry: { wood: '#8E3F2A', 'wood-hi': '#A9563C', 'wood-lo': '#5E2618' },
+  ebonised_oak: { wood: '#2B2624', 'wood-hi': '#433B37', 'wood-lo': '#161311' },
+  /** Birch plywood: pale faces, the layered edge is drawn on the shelf lip. */
+  plywood: { wood: '#D9BF93', 'wood-hi': '#E8D3AE', 'wood-lo': '#B89A6C' },
+  /** Powder-coated steel, a muted green. */
+  painted_metal: { wood: '#4E6458', 'wood-hi': '#647B6E', 'wood-lo': '#34453C' },
 }
 
 export const font = {
@@ -170,6 +176,21 @@ export const wallpapers: Record<Wallpaper, WallpaperStyle> = {
     wall: 'background-color:#D6E4E3;background-image:radial-gradient(ellipse at 12% 0%,rgba(255,243,210,.85),transparent 50%),repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(70,115,125,.07) 0 1px,transparent 1px 5px)',
     floor:
       'linear-gradient(rgba(0,0,0,.14),transparent 35%),repeating-linear-gradient(90deg,#D9C9AE 0 160px,#BFAE90 160px 162px,#E3D5BC 162px 330px,#BFAE90 330px 332px)',
+  },
+  // Placeholders for epic #19 (#52, #53): the new-rooms work designs them for real.
+  gallery: {
+    name: 'Gallery',
+    dark: false,
+    wall: 'background-color:#EEEDEA;background-image:radial-gradient(ellipse at 50% -20%,rgba(255,255,255,.9),transparent 60%)',
+    floor:
+      'linear-gradient(rgba(0,0,0,.12),transparent 40%),radial-gradient(circle at 30% 40%,rgba(0,0,0,.05),transparent 3px) 0 0/22px 22px,#A9A7A2',
+  },
+  listening_nook: {
+    name: 'Listening nook',
+    dark: true,
+    wall: 'background-color:#3A3230;background-image:radial-gradient(ellipse at 80% 10%,rgba(255,200,140,.3),transparent 50%)',
+    floor:
+      'linear-gradient(rgba(0,0,0,.4),transparent 40%),repeating-linear-gradient(90deg,#4A3324 0 120px,#33231A 120px 122px,#553B29 122px 260px,#33231A 260px 262px)',
   },
 }
 

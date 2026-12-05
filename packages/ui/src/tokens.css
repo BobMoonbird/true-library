@@ -87,6 +87,30 @@
   --tl-wood-lo: #B29B77;
 }
 
+[data-wood='cherry'] {
+  --tl-wood: #8E3F2A;
+  --tl-wood-hi: #A9563C;
+  --tl-wood-lo: #5E2618;
+}
+
+[data-wood='ebonised_oak'] {
+  --tl-wood: #2B2624;
+  --tl-wood-hi: #433B37;
+  --tl-wood-lo: #161311;
+}
+
+[data-wood='plywood'] {
+  --tl-wood: #D9BF93;
+  --tl-wood-hi: #E8D3AE;
+  --tl-wood-lo: #B89A6C;
+}
+
+[data-wood='painted_metal'] {
+  --tl-wood: #4E6458;
+  --tl-wood-hi: #647B6E;
+  --tl-wood-lo: #34453C;
+}
+
 [data-format='cd'] {
   --tl-spine-h: 108px;
   --tl-face-w: 108px;
@@ -168,4 +192,23 @@
 
 .tl-wall[data-wallpaper='beach_house'] .tl-floor {
   background: linear-gradient(rgba(0,0,0,.14),transparent 35%),repeating-linear-gradient(90deg,#D9C9AE 0 160px,#BFAE90 160px 162px,#E3D5BC 162px 330px,#BFAE90 330px 332px);
+}
+
+.tl-wall[data-wallpaper='gallery'] {
+  background-color:#EEEDEA;
+  background-image:radial-gradient(ellipse at 50% -20%,rgba(255,255,255,.9),transparent 60%);
+}
+
+.tl-wall[data-wallpaper='gallery'] .tl-floor {
+  background: linear-gradient(rgba(0,0,0,.12),transparent 40%),radial-gradient(circle at 30% 40%,rgba(0,0,0,.05),transparent 3px) 0 0/22px 22px,#A9A7A2;
+}
+
+.tl-wall[data-wallpaper='listening_nook'] {
+  background-color:#3A3230;
+  background-image:radial-gradient(ellipse at 80% 10%,rgba(255,200,140,.3),transparent 50%);
+  --tl-room-ink: #F4EEE3;
+}
+
+.tl-wall[data-wallpaper='listening_nook'] .tl-floor {
+  background: linear-gradient(rgba(0,0,0,.4),transparent 40%),repeating-linear-gradient(90deg,#4A3324 0 120px,#33231A 120px 122px,#553B29 122px 260px,#33231A 260px 262px);
 }

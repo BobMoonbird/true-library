@@ -26,7 +26,7 @@
   }
 }
 .fc .t {
-  color: #f4eee3;
+  color: var(--card-ink, #f4eee3);
   font-size: 12.5px;
   font-weight: 700;
   margin-top: 8px;
@@ -38,7 +38,7 @@
   align-items: center;
 }
 .fc .a {
-  color: #cdbda8;
+  color: var(--card-ink-2, #cdbda8);
   font-size: 11.5px;
   white-space: nowrap;
   overflow: hidden;

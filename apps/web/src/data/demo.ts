@@ -61,6 +61,9 @@ export async function seedDemo(now: number): Promise<void> {
     format: 'vinyl',
     wood: 'walnut',
     side_b_pause: true,
+    layout: 'covers',
+    shelf_frame: 'cabinet',
+    shelf_edge: 'standard',
     updated_at: now,
   }
   const shelfKeys = positionsBetween(null, null, SHELVES.length)

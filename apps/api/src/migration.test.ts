@@ -47,3 +47,22 @@ test('CHECK constraints allow every value of the core enums', async () => {
   const check = sql.match(/status\s+TEXT NOT NULL CHECK \(status IN \(([^)]*)\)\)/)?.[1] ?? ''
   for (const v of RecordStatus.options) expect(check).toContain(`'${v}'`)
 })
+
+test('room CHECK constraints allow every value of the room style enums', async () => {
+  const { ShelfEdge, ShelfFrame, ShelfLayout, Wood } = await import('@tl/core')
+  const all = [sql, later].join('\n')
+  const lastCheck = (col: string) =>
+    [
+      ...all.matchAll(
+        new RegExp(`${col}\\s+TEXT NOT NULL[^\\n]*\\n?\\s*CHECK \\(${col} IN \\(([^)]*)\\)\\)`, 'g'),
+      ),
+    ].at(-1)?.[1] ?? ''
+  for (const [col, e] of [
+    ['wood', Wood],
+    ['layout', ShelfLayout],
+    ['shelf_frame', ShelfFrame],
+    ['shelf_edge', ShelfEdge],
+  ] as const) {
+    for (const v of e.options) expect(lastCheck(col), `${col}: ${v}`).toContain(`'${v}'`)
+  }
+})

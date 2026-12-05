@@ -10,6 +10,7 @@ import {
   type Room,
   type Separator,
   type Shelf,
+  type ShelfLayout,
   type Stack,
   type StackItem,
   type TableName,
@@ -58,8 +59,27 @@ export class LibraryDB extends Dexie {
       outbox: '++seq',
       meta: 'key',
     })
+    // Epic #19: shelf view and shelf builder live on the room. The view used to be a per-browser
+    // setting in localStorage; carry it over so nobody loses their choice.
+    this.version(2)
+      .stores({})
+      .upgrade(async (tx) => {
+        const saved = typeof localStorage === 'undefined' ? null : localStorage.getItem(LEGACY_LAYOUT_KEY)
+        const layout: ShelfLayout = saved === 'spines' || saved === 'bin' ? saved : 'covers'
+        await tx
+          .table<Room>('rooms')
+          .toCollection()
+          .modify((room) => {
+            room.layout ??= layout
+            room.shelf_frame ??= 'cabinet'
+            room.shelf_edge ??= 'standard'
+          })
+      })
   }
 }
+
+/** Where the shelf view was kept before it moved onto the room (read once by the v2 upgrade). */
+export const LEGACY_LAYOUT_KEY = 'tl-shelf-layout'
 
 /** Map from schema table names to Dexie tables. */
 export function tableOf(db: LibraryDB, table: TableName): Table {

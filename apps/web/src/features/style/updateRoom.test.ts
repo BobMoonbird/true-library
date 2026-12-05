@@ -12,6 +12,9 @@ const room: Room = {
   format: 'vinyl',
   wood: 'walnut',
   side_b_pause: true,
+  layout: 'covers',
+  shelf_frame: 'cabinet',
+  shelf_edge: 'standard',
   updated_at: T,
 }
 
@@ -43,5 +46,13 @@ describe('updateRoomStyle', () => {
   test('an unknown room is an error', async () => {
     const db = await seeded()
     await expect(updateRoomStyle(db, 'nope', { wood: 'oak' })).rejects.toThrow('Unknown room')
+  })
+
+  test('shelf view and shelf builder are stored on the room and logged for sync (#58, #55)', async () => {
+    const db = await seeded()
+    const patch = { layout: 'spines', shelf_frame: 'brass', shelf_edge: 'chunky', wood: 'plywood' } as const
+    const after = await updateRoomStyle(db, room.id, patch, T + 9)
+    expect(after).toMatchObject(patch)
+    expect(JSON.parse((await db.outbox.toArray())[0]?.fields_json ?? '{}')).toMatchObject(patch)
   })
 })
