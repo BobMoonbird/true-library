@@ -6,8 +6,10 @@
   background: linear-gradient(var(--tl-wood-hi), var(--tl-wood));
   border-radius: 8px;
   position: relative;
+  /* Shadow follows the room light; the glow is the playing record's colour (light.css). */
   box-shadow:
-    0 12px 20px -10px rgba(0, 0, 0, 0.6),
+    var(--tl-light-shadow-x, 0px) 12px 20px -10px var(--tl-light-shadow, rgba(0, 0, 0, 0.6)),
+    0 0 56px -6px var(--tl-ambient-glow, transparent),
     inset 0 -5px 0 rgba(0, 0, 0, 0.18),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
   flex: none;
@@ -19,7 +21,10 @@
   width: 66%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, #3a3a3a 0 30%, #2b2b2b 31%);
+  /* The felt mat takes a soft tint from the playing record's cover. */
+  background:
+    radial-gradient(circle, transparent 0 30%, var(--tl-ambient-mat, transparent) 31%),
+    radial-gradient(circle, #3a3a3a 0 30%, #2b2b2b 31%);
   box-shadow:
     0 0 0 3px #8d8a85,
     0 3px 6px rgba(0, 0, 0, 0.5);
@@ -35,7 +40,8 @@
   position: absolute;
   inset: 34%;
   border-radius: 50%;
-  background: var(--tl-accent);
+  /* The centre label takes the record's colour (drawn vinyl, not the artwork). */
+  background: var(--tl-ambient-label, var(--tl-accent));
 }
 .turn.on .vinyl {
   animation: tl-spin 1.8s linear infinite;
@@ -84,7 +90,8 @@
   width: 100%;
   transform: rotate(-3deg);
   transform-origin: bottom center;
-  box-shadow: 6px 14px 18px -8px rgba(0, 0, 0, 0.65);
+  box-shadow: calc(6px + var(--tl-light-shadow-x, 0px)) 14px 18px -8px
+    var(--tl-light-shadow, rgba(0, 0, 0, 0.65));
 }
 .sleeveEmpty {
   width: 100%;
@@ -152,7 +159,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
-  box-shadow: 0 30px 40px -24px rgba(0, 0, 0, 0.65);
+  box-shadow: var(--tl-light-shadow-x, 0px) 30px 40px -24px var(--tl-light-shadow, rgba(0, 0, 0, 0.65));
 }
 .door {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.08));

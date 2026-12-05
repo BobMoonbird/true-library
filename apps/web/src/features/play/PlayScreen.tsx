@@ -24,7 +24,7 @@ const isPhone = () => window.matchMedia('(max-width: 899px)').matches
 export function PlayScreen() {
   const room = useRoom()
   return (
-    <div className={s.play}>
+    <div className={s.play} data-room-light>
       <div
         className={`${s.wall} tl-wall`}
         data-wallpaper={room?.wallpaper ?? 'living_room'}

@@ -78,6 +78,7 @@ export function RoomScreen() {
       className={s.room}
       data-room={room?.wallpaper ?? 'living_room'}
       data-layout={layout}
+      data-room-light
       style={wall.dark ? ({ '--room-ink': 'var(--tl-paper)' } as React.CSSProperties) : undefined}
     >
       <div

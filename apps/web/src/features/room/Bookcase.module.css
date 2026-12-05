@@ -11,7 +11,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0 12px;
-  box-shadow: 0 40px 60px -30px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--tl-light-shadow-x, 0px) 40px 60px -30px var(--tl-light-shadow, rgba(0, 0, 0, 0.6));
   position: relative;
 }
 /* Spines are dense enough for two shelf columns on desktop */
