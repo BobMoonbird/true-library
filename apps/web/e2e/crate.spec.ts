@@ -1,15 +1,20 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 // Flip bin drawn as a crate digger (#51): same interaction as before, plus a crate and a divider
-// card. Set the layout directly so this doesn't depend on where the layout switch lives.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('tl-shelf-layout', 'bin'))
-})
+// card. The shelf view is chosen in Style and stored on the room (#58).
+async function chooseFlipBin(page: Page) {
+  await page.getByRole('button', { name: 'Style' }).first().click()
+  const style = page.getByRole('dialog', { name: 'Style' })
+  await style.getByRole('button', { name: /^Flip bin/ }).click()
+  await page.keyboard.press('Escape')
+  await expect(style).toBeHidden()
+}
 
 test('each crate starts with a divider card naming the shelf, and records still open on tap', async ({
   page,
 }) => {
   await page.goto('./?demo=reset#/room')
+  await chooseFlipBin(page)
   const crate = page.locator('[data-drop="shelf"]').first()
   const label = crate.locator('xpath=following-sibling::div[1]').getByRole('button').first()
   const name = await label.textContent()

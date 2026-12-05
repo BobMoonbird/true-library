@@ -9,12 +9,15 @@ test.describe('room vibes: gallery and listening nook', () => {
       .getByRole('dialog', { name: 'Style' })
       .getByRole('button', { name: /Quiet gallery/ })
       .click()
+    await page
+      .getByRole('dialog', { name: 'Style' })
+      .getByRole('button', { name: /^Spines/ })
+      .click()
     await page.keyboard.press('Escape')
 
     const room = page.locator('[data-room]')
     await expect(room).toHaveAttribute('data-room', 'gallery')
     await expect(page.locator('.tl-wall').first()).toHaveAttribute('data-wallpaper', 'gallery')
-    await page.getByRole('button', { name: 'Spines', exact: true }).click()
     await expect(room).toHaveAttribute('data-layout', 'spines')
     // The face-out record gets a mat (box-shadow outside the art), never anything drawn on the art itself.
     const face = page.locator('[data-drop="shelf"] > [data-record-id]:not([style])').first()
