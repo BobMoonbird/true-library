@@ -5,6 +5,8 @@ export class SpotifyApiError extends Error {
     readonly status: number,
     readonly reason: string | undefined,
     message: string,
+    /** Spotify's own words (error.message, or the raw body when it isn't JSON). */
+    readonly detail: string = '',
   ) {
     super(message)
     this.name = 'SpotifyApiError'
@@ -91,17 +93,18 @@ export class SpotifyHttp {
         continue
       }
       if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as {
-          error?: { message?: string; reason?: string }
-        } | null
+        const { reason, detail } = errorBody(await res.text().catch(() => ''))
         throw new SpotifyApiError(
           res.status,
-          body?.error?.reason,
-          `${init.method} ${url.pathname} → ${res.status} ${body?.error?.message ?? ''}`.trim(),
+          reason,
+          `${init.method} ${url.pathname} → ${res.status} ${detail}`.trim(),
+          detail,
         )
       }
-      const text = res.status === 204 ? '' : await res.text()
-      return (text ? JSON.parse(text) : undefined) as T
+      // Player commands answer 204, but have also been seen answering 200/202 with an empty or
+      // non-JSON body (#59). The command worked, so a body we can't read is not an error.
+      const text = res.status === 204 ? '' : await res.text().catch(() => '')
+      return parseJson(text) as T
     }
   }
 
@@ -125,4 +128,32 @@ export class SpotifyHttp {
     if (next) next()
     else this.inFlight--
   }
+}
+
+function parseJson(text: string): unknown {
+  if (!text.trim()) return undefined
+  try {
+    return JSON.parse(text)
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Spotify's error bodies: `{ error: { status, message, reason } }` from most endpoints,
+ * `{ error, error_description }` from accounts, and plain text from some gateways (a Dev Mode
+ * user who isn't on the allowlist gets "Check settings on developer.spotify.com/dashboard…").
+ */
+function errorBody(text: string): { reason: string | undefined; detail: string } {
+  const body = parseJson(text) as {
+    error?: string | { message?: string; reason?: string }
+    error_description?: string
+  } | null
+  if (body && typeof body === 'object') {
+    if (typeof body.error === 'object' && body.error)
+      return { reason: body.error.reason, detail: body.error.message ?? '' }
+    if (typeof body.error === 'string')
+      return { reason: undefined, detail: body.error_description ?? body.error }
+  }
+  return { reason: undefined, detail: text.trim().slice(0, 200) }
 }

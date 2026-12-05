@@ -10,7 +10,7 @@ import { toast } from '../../ui/toast'
 import { Cover } from '../records/Cover'
 import { RemovedRecords } from '../shelving/RemovedRecords'
 import s from './Find.module.css'
-import { applyScan, classify, type SavedItem, takeBack, writeContext } from './library'
+import { applyScan, classify, type SavedItem, type ScanProgress, takeBack, writeContext } from './library'
 import { runScan, useScan } from './scan'
 import type { FindSource } from './source'
 
@@ -26,7 +26,7 @@ export function SavedTab({ source }: { source: FindSource | null | undefined }) 
 
   // Read the library the first time the tab opens (the shell also resyncs every 30 min).
   useEffect(() => {
-    if (source && useScan.getState().status === 'idle') void runScan(source)
+    if (source && useScan.getState().status === 'idle') void runScan(source, { foreground: true })
   }, [source])
 
   if (source === undefined || records === undefined) return null
@@ -41,7 +41,11 @@ export function SavedTab({ source }: { source: FindSource | null | undefined }) 
         <div className={s.card} role="alert">
           <h3>Couldn't read your Spotify library</h3>
           <p>{scanState.error}</p>
-          <button type="button" className="btn dark" onClick={() => void runScan(source)}>
+          <button
+            type="button"
+            className="btn dark"
+            onClick={() => void runScan(source, { foreground: true })}
+          >
             Try again
           </button>
         </div>
@@ -64,15 +68,10 @@ function ScanProgressCard() {
   const progress = useScan((x) => x.progress)
   const total = progress?.total ?? null
   const pct = progress && total ? Math.min(100, Math.round((progress.seen / total) * 100)) : null
-  const what = progress?.phase === 'playlists' ? 'playlists' : 'albums'
   return (
     <div className={s.card} aria-live="polite">
       <h3>Reading your Spotify library…</h3>
-      <p>
-        {progress
-          ? `${progress.seen.toLocaleString()}${total ? ` of ${total.toLocaleString()}` : ''} ${what}`
-          : 'Asking Spotify what you saved.'}
-      </p>
+      <p>{scanProgressText(progress)}</p>
       <div
         className={s.bar}
         role="progressbar"
@@ -83,7 +82,37 @@ function ScanProgressCard() {
       >
         <span style={pct === null ? undefined : { width: `${pct}%` }} />
       </div>
+      <WaitingNote until={progress?.waitingUntil} />
+      <p className="muted">
+        {progress?.resumed
+          ? `Picking up where the last read stopped (${progress.resumed.toLocaleString()} already read). `
+          : ''}
+        You can leave this screen; reading carries on and shows at the top.
+      </p>
     </div>
+  )
+}
+
+/** "1,200 of 3,000 albums" (shared with the progress pill in the shell). */
+export function scanProgressText(progress: ScanProgress | null): string {
+  if (!progress) return 'Asking Spotify what you saved.'
+  const what = progress.phase === 'playlists' ? 'playlists' : 'albums'
+  const total = progress.total
+  return `${progress.seen.toLocaleString()}${total ? ` of ${total.toLocaleString()}` : ''} ${what}`
+}
+
+/** Counts down a rate-limit pause. */
+export function WaitingNote({ until }: { until: number | undefined }) {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    if (!until) return
+    setNow(Date.now())
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [until])
+  if (!until || until <= now) return null
+  return (
+    <p role="status">Spotify asked us to slow down. Trying again in {Math.ceil((until - now) / 1000)} s.</p>
   )
 }
 
@@ -182,7 +211,7 @@ function SavedList({
           <button
             type="button"
             className="btn sm"
-            onClick={() => void runScan(source)}
+            onClick={() => void runScan(source, { foreground: true })}
             disabled={scanning}
             title="Read your Spotify library again"
           >

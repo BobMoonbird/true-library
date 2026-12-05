@@ -16,6 +16,12 @@ interface Fake {
   track: number
   progress: number
   calls: string[]
+  /**
+   * How the fake misbehaves on player commands (#59, #45): `text-200` does the command but answers
+   * 200 with a text body; `restricted-pause` answers 403 "Restriction violated" to pause after
+   * pausing anyway; `premium` refuses every command with 403 PREMIUM_REQUIRED.
+   */
+  quirk?: 'text-200' | 'restricted-pause' | 'premium'
 }
 
 async function fakeSpotify(page: Page, fake: Fake) {
@@ -69,6 +75,9 @@ async function fakeSpotify(page: Page, fake: Fake) {
         next: null,
       })
     }
+    // Followed playlists: since Feb 2026 Spotify lists items only for playlists you own.
+    if (/^\/playlists\/[^/]+\/items$/.test(path))
+      return json({ error: { status: 403, message: 'Forbidden' } }, 403)
     if (path === '/me/player' && method === 'GET') {
       if (!fake.awake || !fake.context) return none()
       return json({
@@ -89,6 +98,21 @@ async function fakeSpotify(page: Page, fake: Fake) {
       })
     }
     if (!fake.awake) return asleep()
+    const done = () =>
+      fake.quirk === 'text-200'
+        ? route.fulfill({ status: 200, contentType: 'text/plain', body: 'OK' })
+        : none()
+    if (fake.quirk === 'premium' && path.startsWith('/me/player/'))
+      return json(
+        {
+          error: {
+            status: 403,
+            message: 'Player command failed: Premium required',
+            reason: 'PREMIUM_REQUIRED',
+          },
+        },
+        403,
+      )
     if (path === '/me/player/play') {
       const body = req.postData() ? JSON.parse(req.postData() as string) : null
       if (body?.context_uri) {
@@ -98,15 +122,22 @@ async function fakeSpotify(page: Page, fake: Fake) {
         fake.progress = 0
       }
       fake.playing = true
-      return none()
+      return done()
     }
     if (path === '/me/player/pause') {
       fake.playing = false
-      return none()
+      if (fake.quirk === 'restricted-pause')
+        return json(
+          {
+            error: { status: 403, message: 'Player command failed: Restriction violated', reason: 'UNKNOWN' },
+          },
+          403,
+        )
+      return done()
     }
     if (path === '/me/player/next') {
       fake.track = Math.min(TRACKS - 1, fake.track + 1)
-      return none()
+      return done()
     }
     if (path === '/me/player') return none() // transfer
     return json({ error: { status: 404, message: `fake: ${method} ${path}` } }, 404)
@@ -237,6 +268,51 @@ test('pause and play from the player', async ({ page }) => {
   await expect.poll(() => fake.playing).toBe(true)
 })
 
+const errorToast = (page: Page) => page.getByText(/Couldn’t reach Spotify|Spotify didn’t do that/)
+
+test('#59: pause and play work quietly when Spotify answers 200 with a text body, and play resumes', async ({
+  page,
+}) => {
+  const fake = newFake()
+  await signedInDemo(page, fake)
+  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
+  await expect(player(page)).toContainText('Joni Mitchell')
+  fake.quirk = 'text-200'
+  fake.track = 2
+  fake.progress = 60_000
+
+  await player(page).getByRole('button', { name: 'Pause' }).click()
+  await expect.poll(() => fake.playing).toBe(false)
+  await expect(player(page).getByRole('button', { name: 'Play' })).toBeVisible()
+  await player(page).getByRole('button', { name: 'Play' }).click()
+  await expect.poll(() => fake.playing).toBe(true)
+  await expect(player(page).getByRole('button', { name: 'Pause' })).toBeVisible()
+  // Resumed where it was: the record was not put on again from track 1.
+  expect(fake.track).toBe(2)
+  expect(fake.progress).toBe(60_000)
+  await expect(errorToast(page)).toHaveCount(0)
+})
+
+test('#59: a pause Spotify refuses because it already paused shows no error', async ({ page }) => {
+  const fake = newFake()
+  await signedInDemo(page, fake)
+  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
+  await expect(player(page)).toContainText('Joni Mitchell')
+  fake.quirk = 'restricted-pause'
+  await player(page).getByRole('button', { name: 'Pause' }).click()
+  await expect(player(page).getByRole('button', { name: 'Play' })).toBeVisible()
+  await page.waitForTimeout(500)
+  await expect(errorToast(page)).toHaveCount(0)
+})
+
+test('#45: without Premium, playing says playback needs Premium', async ({ page }) => {
+  const fake = newFake({ quirk: 'premium' })
+  await signedInDemo(page, fake)
+  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
+  await expect(page.getByText('Playback needs Spotify Premium.')).toBeVisible()
+  expect(fake.context).toBeNull()
+})
+
 test('signed out, a record does not play and says why', async ({ page }) => {
   await page.goto('./?demo=reset#/play')
   await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
@@ -260,4 +336,97 @@ test('the record sheet plays a record and stacks it, with undo', async ({ page }
 
   await sheet.getByRole('button', { name: 'Play now' }).click()
   await expect.poll(() => fake.context).toBe('spotify:album:demo000')
+})
+
+/** A followed playlist on the table (written straight to IndexedDB, then the page reloads). */
+async function addFollowedPlaylist(page: Page, id: string, title: string) {
+  await page.evaluate(
+    ({ id, title }) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('true-library')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const tx = open.result.transaction('records', 'readwrite')
+          const now = Date.now()
+          tx.objectStore('records').put({
+            id,
+            user_id: 'demo',
+            kind: 'mixtape',
+            title,
+            artist: 'Someone else',
+            upc: null,
+            isrc_first: null,
+            year_original: null,
+            cover_url: null,
+            added_at: now,
+            status: 'saved',
+            shelf_id: null,
+            position: 'zz',
+            notes: null,
+            updated_at: now,
+          })
+          tx.oncomplete = () => {
+            open.result.close()
+            resolve()
+          }
+        }
+      }),
+    { id, title },
+  )
+  await page.reload()
+  await expect(page.getByRole('region', { name: 'Flip through' })).toBeVisible()
+}
+
+test('a followed playlist plays without a track list and shows the now-playing track (#42)', async ({
+  page,
+}) => {
+  const fake = newFake()
+  await signedInDemo(page, fake)
+  const uri = 'spotify:playlist:followed1'
+  await addFollowedPlaylist(page, uri, 'Friday Finds')
+  const flip = page.getByRole('region', { name: 'Flip through' })
+  await flip.getByRole('button', { name: /On the table/ }).click()
+  const crateItem = flip.getByRole('button', { name: 'Friday Finds by Someone else' })
+  await crateItem.click()
+  await expect(crateItem).toHaveAttribute('aria-current', 'true')
+  await flip.getByRole('button', { name: 'Put it on' }).click()
+  await expect.poll(() => fake.context).toBe(uri)
+
+  const np = page.getByRole('region', { name: 'Now playing' })
+  await expect(np.getByText('Spotify doesn’t share this playlist’s tracks.')).toBeVisible()
+  await expect(np.getByText(/Now playing: Song 1/)).toBeVisible(POLL)
+  await expect(np.getByText(/Side [AB]/)).toHaveCount(0)
+  await expect(np.getByRole('list', { name: 'Tracks' })).toHaveCount(0)
+
+  // It follows Spotify as the playlist moves on.
+  fake.track = 2
+  await expect(np.getByText(/Now playing: Song 3/)).toBeVisible(POLL)
+})
+
+test('the no-device sheet says how to wake Spotify on this kind of screen (#44)', async ({ page }) => {
+  const fake = newFake({ awake: false })
+  await signedInDemo(page, fake)
+  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Spotify isn’t awake' })
+  await expect(sheet).toBeVisible()
+  const link = sheet.getByRole('link', { name: /open\.spotify\.com/ })
+  if (test.info().project.name === 'desktop') {
+    await expect(sheet).toContainText('open Spotify on any device')
+    await expect(sheet).toContainText('can’t play in this browser on its own yet')
+    await expect(link).toHaveAttribute('href', 'https://open.spotify.com/')
+    await expect(link).toHaveAttribute('target', '_blank')
+  } else {
+    await expect(sheet).toContainText('On a phone, open the Spotify app once.')
+    await expect(link).toHaveCount(0)
+  }
+})
+
+test('the Stack says to keep True Library open while it plays (#47)', async ({ page }) => {
+  await page.goto('./?demo=reset#/play')
+  const flip = page.getByRole('region', { name: 'Flip through' })
+  await page.getByRole('tab', { name: /Stack/ }).click()
+  const note = page.getByText('Keep True Library open to play the whole stack.', { exact: false })
+  await expect(note).toHaveCount(0)
+  await flip.getByRole('button', { name: '+ Stack' }).click()
+  await expect(note).toBeVisible()
 })

@@ -18,7 +18,7 @@ export const SEARCH_PAGE = 10
 const SAVE_BATCH = 40
 
 export class NoActiveDeviceError extends Error {
-  constructor() {
+  constructor(readonly spotifyError?: SpotifyApiError) {
     super('No active Spotify device')
     this.name = 'NoActiveDeviceError'
   }
@@ -161,8 +161,10 @@ export class SpotifyClient {
     try {
       await this.http.request(path, { ...o, method })
     } catch (e) {
-      if (e instanceof SpotifyApiError && e.status === 404 && (e.reason === 'NO_ACTIVE_DEVICE' || !e.reason))
-        throw new NoActiveDeviceError()
+      // 404 from a player command: no active device, or the device_id we sent is gone
+      // ("Device not found", e.g. the Spotify app restarted). RemoteSpotifyPlayer retries the
+      // second case without a device id.
+      if (e instanceof SpotifyApiError && e.status === 404) throw new NoActiveDeviceError(e)
       throw e
     }
   }

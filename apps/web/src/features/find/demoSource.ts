@@ -133,8 +133,9 @@ const savedUris = (): Set<string> => {
   }
 }
 
-async function* onePage<T>(items: T[]): AsyncGenerator<Paging<T>> {
-  yield { items, next: null, total: items.length, limit: Math.max(items.length, 1), offset: 0 }
+async function* onePage<T>(all: T[], offset = 0): AsyncGenerator<Paging<T>> {
+  const items = all.slice(offset)
+  yield { items, next: null, total: all.length, limit: Math.max(items.length, 1), offset }
 }
 
 /** Everything the demo account has saved: the room's own records, the extras, and later saves. */
@@ -161,16 +162,16 @@ async function savedAt(a: Album, i: number): Promise<string> {
 
 export const demoSource: FindSource = {
   demo: true,
-  async *savedAlbums() {
+  async *savedAlbums(offset) {
     const { albums } = await savedNow()
     const items: SavedAlbum[] = await Promise.all(
       albums.map(async (album, i) => ({ added_at: await savedAt(album, i), album })),
     )
     items.sort((a, b) => b.added_at.localeCompare(a.added_at))
-    yield* onePage(items)
+    yield* onePage(items, offset)
   },
-  async *playlists() {
-    yield* onePage((await savedNow()).playlists)
+  async *playlists(offset) {
+    yield* onePage((await savedNow()).playlists, offset)
   },
   async search(q, offset) {
     const { albums, playlists } = await savedNow()

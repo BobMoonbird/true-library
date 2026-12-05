@@ -265,8 +265,17 @@ function NowPlaying() {
                   </li>
                 ))}
               </ol>
-            ) : record.kind === 'mixtape' ? (
-              <p className={s.note}>Spotify only shares the track list of playlists you made.</p>
+            ) : p.tracksUnavailable === record.id ? (
+              // Followed playlist (#42): no track list and no sides, just what Spotify is playing.
+              <div className={s.note} role="status">
+                <p>Spotify doesn’t share this playlist’s tracks.</p>
+                {p.now?.track_name && (
+                  <p className={s.nowTrack}>
+                    Now playing: <b>{p.now.track_name}</b>
+                    {p.now.artist_name ? ` · ${p.now.artist_name}` : ''}
+                  </p>
+                )}
+              </div>
             ) : null)}
         </>
       ) : (

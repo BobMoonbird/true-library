@@ -48,8 +48,8 @@ export function playlist(id: string, over: Partial<Playlist> = {}): Playlist {
 /** A fake Spotify that serves the given lists in pages of `size`, counting pages read. */
 export function fakeSource(albums: SavedAlbum[], playlists: Playlist[], size = 2) {
   const stats = { albumPages: 0 }
-  async function* pages<T>(items: T[], onPage?: () => void): AsyncGenerator<Paging<T>> {
-    for (let offset = 0; offset < Math.max(items.length, 1); offset += size) {
+  async function* pages<T>(items: T[], start = 0, onPage?: () => void): AsyncGenerator<Paging<T>> {
+    for (let offset = start; offset < Math.max(items.length, 1); offset += size) {
       onPage?.()
       yield {
         items: items.slice(offset, offset + size),
@@ -61,11 +61,11 @@ export function fakeSource(albums: SavedAlbum[], playlists: Playlist[], size = 2
     }
   }
   const source: ImportSource = {
-    savedAlbums: () =>
-      pages(albums, () => {
+    savedAlbums: (offset) =>
+      pages(albums, offset, () => {
         stats.albumPages++
       }),
-    playlists: () => pages(playlists),
+    playlists: (offset) => pages(playlists, offset),
   }
   return { source, stats }
 }

@@ -4,15 +4,18 @@ import {
   NoActiveDeviceError,
   type NowPlaying,
   type Player,
+  problemOf,
   RemoteSpotifyPlayer,
   SdkPlayer,
   SPOTIFY_APP_LINK,
+  toNowPlaying,
 } from '@tl/spotify'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect } from 'react'
 import { create } from 'zustand'
 import { getMeta, setMeta } from '../../data/db'
 import { db } from '../../data/db-instance'
+import { explainSpotify, logSpotify } from '../../session/problems'
 import { spotify } from '../../session/spotify'
 import { useSessionStore } from '../../session/useSession'
 import { useUi } from '../../state/ui'
@@ -39,6 +42,8 @@ export interface PlaybackState {
   receivedAt: number
   /** Track list of `recordId` (empty while loading, or for playlists Spotify won't list). */
   tracks: Track[]
+  /** Record whose track list Spotify refused to share (a followed playlist, since Feb 2026). */
+  tracksUnavailable: string | null
   /** Paused at the end of side A, waiting for "Flip to side B". */
   sideBWait: boolean
   /** Record whose side B already started in this play, so it doesn't pause twice. */
@@ -59,6 +64,7 @@ export const usePlayback = create<PlaybackState>(() => ({
   now: null,
   receivedAt: 0,
   tracks: [],
+  tracksUnavailable: null,
   sideBWait: false,
   flippedFor: null,
   deviceId: null,
@@ -76,7 +82,11 @@ let player: Player | null = null
 /** Desktop gets the Web Playback SDK adapter (a stub that falls back to remote until spike S2). */
 export function getPlayer(): Player {
   if (!player) {
-    const opts = { deviceId: () => get().deviceId ?? undefined }
+    const opts = {
+      deviceId: () => get().deviceId ?? undefined,
+      // The chosen device is gone (Spotify app restarted): follow whichever device is active.
+      onDeviceLost: () => set({ deviceId: null }),
+    }
     const desktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches
     player = desktop ? new SdkPlayer(spotify, opts) : new RemoteSpotifyPlayer(spotify, opts)
   }
@@ -90,9 +100,38 @@ export function setPlayerForTests(p: Player | null): void {
 
 const signedIn = () => useSessionStore.getState().status === 'signed-in'
 
-function couldNotReach(e: unknown) {
+function couldNotReach(e: unknown, action = 'command') {
+  logSpotify(action, e)
   if (e instanceof NoActiveDeviceError) return
-  toast('Couldn’t reach Spotify. Try again in a moment.')
+  toast(explainSpotify(e))
+}
+
+/**
+ * A player command failed. Spotify often did what we asked anyway (an unreadable reply, a stale
+ * state, iOS dropping the answer while the app was in the background), so before telling the
+ * user, read /me/player again: if it shows the wanted state, apply it quietly and report success
+ * (#59). Premium and allowlist problems are explained straight away (#45).
+ */
+async function settle(
+  action: string,
+  e: unknown,
+  done: (now: NowPlaying | null) => boolean,
+): Promise<boolean> {
+  logSpotify(action, e)
+  const problem = problemOf(e)
+  if (problem !== 'premium' && problem !== 'not-allowlisted' && problem !== 'no-device') {
+    const now = await spotify
+      .playbackState()
+      .then(toNowPlaying)
+      .catch(() => undefined)
+    if (now !== undefined && done(now)) {
+      set({ expect: null })
+      await receive(now)
+      return true
+    }
+  }
+  if (problem !== 'no-device') toast(explainSpotify(e))
+  return false
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -114,10 +153,12 @@ export async function putOn(recordId: string): Promise<boolean> {
     await getPlayer().play([{ uri: record.id }])
   } catch (e) {
     if (e instanceof NoActiveDeviceError) {
+      logSpotify('play', e)
       set({ pending: record.id, waking: false })
       useUi.getState().openSheet({ kind: 'no-device' })
-    } else couldNotReach(e)
-    return false
+      return false
+    }
+    if (!(await settle('play', e, (now) => now?.context_uri === record.id && now.is_playing))) return false
   }
   await started(record)
   return true
@@ -144,13 +185,19 @@ async function started(record: LibraryRecord) {
 async function loadTracks(record: LibraryRecord) {
   const id = record.id.split(':')[2] ?? ''
   let tracks: Track[] = []
+  let unavailable = false
   try {
     tracks = record.kind === 'album' ? await spotify.albumTracks(id) : await spotify.playlistTracks(id)
   } catch {
-    // Followed playlists: Spotify only lists tracks of playlists you own (Feb 2026).
+    // Followed playlists: Spotify only lists tracks of playlists you own or collaborate on
+    // (Feb 2026), and answers 403 for the rest. Say so instead of showing an empty list.
+    unavailable = record.kind === 'mixtape'
   }
   if (get().recordId === record.id)
-    set({ tracks: tracks.map(({ uri, name, duration_ms }) => ({ uri, name, duration_ms })) })
+    set({
+      tracks: tracks.map(({ uri, name, duration_ms }) => ({ uri, name, duration_ms })),
+      tracksUnavailable: unavailable ? record.id : null,
+    })
 }
 
 /** Start the Stack: its first record plays now, the rest follow one by one. */
@@ -185,19 +232,41 @@ export async function togglePlay(): Promise<void> {
   try {
     await (wasPlaying ? getPlayer().pause() : getPlayer().resume())
   } catch (e) {
-    set({ playing: wasPlaying })
-    // Nothing to resume on the device any more: put the record on again (or ask to wake Spotify).
-    if (!wasPlaying && s.recordId) await putOn(s.recordId)
-    else couldNotReach(e)
+    // Nothing to resume on any device: put the record on again (or ask to wake Spotify). Only in
+    // this case: any other failure must not restart the record from track 1 (#59).
+    if (e instanceof NoActiveDeviceError) {
+      logSpotify(wasPlaying ? 'pause' : 'resume', e)
+      set({ playing: wasPlaying })
+      if (!wasPlaying && s.recordId) await putOn(s.recordId)
+      return
+    }
+    const ok = await settle(wasPlaying ? 'pause' : 'resume', e, (now) =>
+      // Pausing when Spotify has nothing playing (or nothing at all) is a pause.
+      wasPlaying ? !now?.is_playing : !!now?.is_playing,
+    )
+    if (!ok) set({ playing: wasPlaying })
   }
 }
 
 export async function nextTrack(): Promise<void> {
-  await getPlayer().next().catch(couldNotReach)
+  const before = get().now?.track_uri ?? null
+  await getPlayer()
+    .next()
+    .catch((e) => settle('next', e, (now) => !!before && !!now?.track_uri && now.track_uri !== before))
 }
 
 export async function previousTrack(): Promise<void> {
-  await getPlayer().previous().catch(couldNotReach)
+  const before = get().now?.track_uri ?? null
+  await getPlayer()
+    .previous()
+    .catch((e) =>
+      // "Previous" either goes back a track or back to the start of this one.
+      settle(
+        'previous',
+        e,
+        (now) => !!before && !!now?.track_uri && (now.track_uri !== before || (now.progress_ms ?? 0) < 5000),
+      ),
+    )
 }
 
 /** Tap a track in the track list. Starting on side B counts as having flipped. */
@@ -208,8 +277,7 @@ export async function playTrack(index: number): Promise<void> {
   try {
     await getPlayer().playFrom(recordId, track.uri)
   } catch (e) {
-    couldNotReach(e)
-    return
+    if (!(await settle('play track', e, (now) => now?.track_uri === track.uri && now.is_playing))) return
   }
   set({
     playing: true,
@@ -223,9 +291,8 @@ export async function flipToSideB(): Promise<void> {
   set({ sideBWait: false, playing: true, flippedFor: get().recordId })
   await getPlayer()
     .resume()
-    .catch((e) => {
-      set({ playing: false })
-      couldNotReach(e)
+    .catch(async (e) => {
+      if (!(await settle('flip', e, (now) => !!now?.is_playing))) set({ playing: false })
     })
 }
 
@@ -245,7 +312,7 @@ export async function loadDevices(): Promise<Device[]> {
 
 export async function chooseDevice(deviceId: string): Promise<void> {
   set({ deviceId })
-  await spotify.transfer(deviceId, get().playing).catch(couldNotReach)
+  await spotify.transfer(deviceId, get().playing).catch((e) => couldNotReach(e, 'transfer'))
 }
 
 /**
