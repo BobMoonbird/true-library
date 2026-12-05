@@ -56,6 +56,14 @@ export function ShelfCompartment({
   return (
     <div className={s.compartment} data-shelf-id={shelf.id}>
       <div className={`${s.cubby} ${s[layout]}`} data-drop="shelf" data-shelf={shelf.id}>
+        {layout === 'bin' && (
+          // Crate digger (#51): a paper divider card at the front of the crate. Decorative only;
+          // the shelf label on the lip below stays the button that opens the shelf.
+          <div className={s.divider} aria-hidden="true">
+            <span className={s.tab}>{shelf.name}</span>
+            <span className={s.dividerName}>{shelf.name}</span>
+          </div>
+        )}
         {records.length === 0 ? (
           <span className={s.emptyShelf}>empty shelf, drop records here</span>
         ) : (

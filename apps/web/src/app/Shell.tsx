@@ -5,6 +5,7 @@ import { db } from '../data/db-instance'
 import { Dock } from '../features/dock/Dock'
 import { useAutoResync } from '../features/find/scan'
 import { PlayerBar } from '../features/player/PlayerBar'
+import { RoomLight } from '../features/room/light/RoomLight'
 import { ShelvingLayer } from '../features/shelving/ShelvingLayer'
 import { SessionNotice } from '../session/SessionNotice'
 import { useUi } from '../state/ui'
@@ -34,7 +35,9 @@ export function Shell() {
   useEffect(() => {
     document.documentElement.dataset.format = room?.format ?? 'vinyl'
     document.documentElement.dataset.wood = room?.wood ?? 'walnut'
-  }, [room?.format, room?.wood])
+    document.documentElement.dataset.shelfFrame = room?.shelf_frame ?? 'cabinet'
+    document.documentElement.dataset.shelfEdge = room?.shelf_edge ?? 'standard'
+  }, [room?.format, room?.wood, room?.shelf_frame, room?.shelf_edge])
 
   return (
     <div className={s.app}>
@@ -49,6 +52,7 @@ export function Shell() {
       <TabBar />
       <SheetHost />
       <Toasts />
+      <RoomLight />
       <SpotifyDebug />
       <SessionNotice />
       <ShelvingLayer />

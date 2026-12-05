@@ -53,6 +53,9 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
+.seg.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 .seg button {
   border: 1.5px solid var(--tl-line);
   border-radius: 12px;
@@ -86,6 +89,21 @@
   height: 8px;
   border-radius: 3px;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.edge {
+  width: 34px;
+  border-radius: 2px;
+  background: linear-gradient(var(--tl-wood-hi), var(--tl-wood));
+  box-shadow: 0 1px 0 var(--tl-wood-lo);
+}
+.edge[data-edge="slim"] {
+  height: 4px;
+}
+.edge[data-edge="standard"] {
+  height: 8px;
+}
+.edge[data-edge="chunky"] {
+  height: 13px;
 }
 .toggle {
   text-align: left;

@@ -2,7 +2,7 @@ import type { LibraryRecord } from '@tl/core'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { groupByPlace, useLiveRecords, useRoom, useShelves, useStackItems } from '../../data/hooks'
 import { useUi } from '../../state/ui'
-import { SleeveStand, Turntable } from '../player/Furniture'
+import { Player, SleeveStand } from '../player/Furniture'
 import { DUSTY_DAYS, daysSincePlayed, formatMs, playedLabel, sideBStart } from '../player/logic'
 import {
   chooseDevice,
@@ -14,6 +14,7 @@ import {
   usePlayback,
 } from '../player/usePlayback'
 import { Cover } from '../records/Cover'
+import { WallPhotoLayer } from '../style/PhotoWall'
 import s from './PlayScreen.module.css'
 import { stackWithUndo } from './register'
 
@@ -23,12 +24,13 @@ const isPhone = () => window.matchMedia('(max-width: 899px)').matches
 export function PlayScreen() {
   const room = useRoom()
   return (
-    <div className={s.play}>
+    <div className={s.play} data-room-light>
       <div
         className={`${s.wall} tl-wall`}
         data-wallpaper={room?.wallpaper ?? 'living_room'}
         aria-hidden="true"
       >
+        <WallPhotoLayer roomId={room?.id} />
         <div className="tl-floor" />
       </div>
       <h1 className="sr-only">Play</h1>
@@ -222,7 +224,7 @@ function NowPlaying() {
   return (
     <section className={`${s.panel} ${s.np}`} aria-label="Now playing">
       <div className={s.npRow}>
-        <Turntable size={phone ? 190 : 290} playing={p.playing} />
+        <Player size={phone ? 190 : 290} playing={p.playing} />
         <SleeveStand
           record={record ?? null}
           playing={p.playing}
@@ -279,7 +281,11 @@ function NowPlaying() {
             ) : null)}
         </>
       ) : (
-        <p className={s.note}>Nothing on the platter. Pick a record, or drag one onto the turntable.</p>
+        <p className={s.note}>
+          {vinyl
+            ? 'Nothing on the platter. Pick a record, or drag one onto the turntable.'
+            : `Nothing in the ${room?.format === 'cd' ? 'tray' : 'deck'}. Pick a record, or drag one onto the player.`}
+        </p>
       )}
     </section>
   )

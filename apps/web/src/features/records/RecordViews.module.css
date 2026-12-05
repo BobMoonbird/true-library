@@ -26,7 +26,7 @@
   }
 }
 .fc .t {
-  color: #f4eee3;
+  color: var(--card-ink, #f4eee3);
   font-size: 12.5px;
   font-weight: 700;
   margin-top: 8px;
@@ -38,7 +38,7 @@
   align-items: center;
 }
 .fc .a {
-  color: #cdbda8;
+  color: var(--card-ink-2, #cdbda8);
   font-size: 11.5px;
   white-space: nowrap;
   overflow: hidden;
@@ -68,6 +68,7 @@
     opacity 0.2s;
   box-shadow: var(--tl-shadow-spine-edge);
   position: relative;
+  background: var(--spine, #5c5346);
 }
 @media (hover: hover) {
   .spine:hover {
@@ -190,4 +191,124 @@
   top: 4px;
   left: 50%;
   margin-left: -3.5px;
+}
+
+/* ---- Formats (Style → Format, data-format on <html>): a theme swap, never a data change. ----
+   Cases and shells are drawn around the art (padding, outer shadows), never on top of it. */
+
+/* CD: uniform slim jewel-case spines; covers sit in clear cases with a hinge. */
+:global([data-format="cd"]) .spine {
+  width: 20px;
+  border-radius: 2px;
+  padding: 8px 0 6px;
+  box-shadow:
+    inset -3px 0 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.2),
+    var(--tl-shadow-spine-edge);
+}
+:global([data-format="cd"]) .spine .t {
+  font-size: 10.5px;
+}
+:global([data-format="cd"]) .face {
+  margin-left: 6px;
+}
+:global([data-format="cd"]) .face,
+:global([data-format="cd"]) .fc .art {
+  border-radius: 1px;
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.22),
+    0 0 0 5px rgba(255, 255, 255, 0.5),
+    -6px 0 0 5px rgba(255, 255, 255, 0.32),
+    0 10px 16px -6px rgba(0, 0, 0, 0.7);
+}
+:global([data-format="cd"]) .fc {
+  margin-left: 6px;
+}
+:global([data-format="cd"]) .fc .t {
+  margin-top: 12px;
+}
+
+/* Cassette: coloured shells with a paper label; covers are tape cases with square art and a
+   lined J-card label beside it. */
+:global([data-format="cassette"]) .spine {
+  width: 20px;
+  border-radius: 2px;
+  padding: 4px 3px;
+  box-shadow:
+    inset -3px 0 0 rgba(255, 255, 255, 0.25),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.2),
+    var(--tl-shadow-spine-edge);
+}
+:global([data-format="cassette"]) .spine .t {
+  flex: 1;
+  max-height: none;
+  width: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1px;
+  background: #f2e8d5;
+  color: #1c1410;
+  font-size: 10px;
+}
+:global([data-format="cassette"]) .spine .a {
+  display: none;
+}
+:global([data-format="cassette"]) .spineMark {
+  top: auto;
+  bottom: 1px;
+}
+:global([data-format="cassette"]) .fc {
+  width: 152px;
+  display: grid;
+  grid-template-columns: var(--tl-cover-w) 1fr;
+  grid-template-rows: 1fr auto;
+  column-gap: 6px;
+  padding: 6px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.08));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 10px 16px -8px rgba(0, 0, 0, 0.7);
+}
+:global([data-format="cassette"]) .fc .art {
+  grid-row: 1 / 3;
+  box-shadow: none;
+}
+:global([data-format="cassette"]) .fc .t,
+:global([data-format="cassette"]) .fc .a {
+  margin: 0;
+  padding: 4px 6px 0;
+  background: #f2e8d5;
+  color: #1c1410;
+  font-size: 11px;
+}
+:global([data-format="cassette"]) .fc .t {
+  border-radius: 2px 2px 0 0;
+  align-items: flex-start;
+  white-space: normal;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  background-image: repeating-linear-gradient(180deg, transparent 0 13px, rgba(28, 20, 16, 0.12) 13px 14px);
+}
+:global([data-format="cassette"]) .fc .t .mark {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: 1px;
+}
+:global([data-format="cassette"]) .fc .a {
+  border-radius: 0 0 2px 2px;
+  padding-bottom: 4px;
+  color: #4a3a2c;
+  font-size: 10.5px;
+}
+:global([data-format="cassette"]) .face {
+  padding: 4px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.08));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    4px 0 10px -2px rgba(0, 0, 0, 0.55);
 }

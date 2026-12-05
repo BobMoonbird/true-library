@@ -1,0 +1,244 @@
+/*
+ * Room vibes #52 (quiet gallery) and #53 (listening nook).
+ * Wallpaper colours live in @tl/ui tokens; this file holds what goes beyond a wall:
+ * the gallery's ledges and mats, and the weather outside the nook window.
+ * Rules never draw on album artwork: mats and light are box-shadows outside the sleeve.
+ */
+
+/* ---------- Quiet gallery: shelves become white niches with a ledge; sleeves hang like prints ---------- */
+[data-room="gallery"] div:has(> [data-shelf-id]) {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+[data-room="gallery"] [data-shelf-id] {
+  margin-bottom: 22px;
+}
+[data-room="gallery"] [data-drop="shelf"] {
+  background: linear-gradient(180deg, rgba(60, 52, 44, 0.07), rgba(60, 52, 44, 0.02) 40%), #e6e2db;
+  box-shadow:
+    inset 0 10px 16px -10px rgba(40, 34, 28, 0.35),
+    inset 0 0 0 1px rgba(40, 34, 28, 0.06);
+}
+[data-room="gallery"] [data-drop="shelf"] > span {
+  color: rgba(40, 36, 30, 0.5);
+}
+/* Covers: a white mat around each sleeve, dark captions on the light niche. */
+[data-room="gallery"][data-layout="covers"] [data-drop="shelf"] {
+  gap: 30px;
+  padding-left: 22px;
+}
+[data-room="gallery"][data-layout="covers"] [data-drop="shelf"] [data-record-id] > :first-child {
+  box-shadow:
+    0 0 0 6px #fbfaf7,
+    0 14px 22px -10px rgba(30, 24, 18, 0.45);
+}
+[data-room="gallery"][data-layout="covers"] [data-drop="shelf"] [data-record-id] > :nth-child(2) {
+  color: #2a2622;
+  margin-top: 6px;
+}
+[data-room="gallery"][data-layout="covers"] [data-drop="shelf"] [data-record-id] > :nth-child(3) {
+  color: #6b6258;
+}
+/* Spines: the face-out record (the only one without an inline spine colour) is hung with a mat and a picture light. */
+[data-room="gallery"][data-layout="spines"] [data-drop="shelf"] > [data-record-id]:not([style]) {
+  position: relative;
+  overflow: visible;
+  margin: 0 26px 0 12px;
+  box-shadow:
+    0 0 0 6px #fbfaf7,
+    0 -18px 34px -4px rgba(255, 238, 200, 0.75),
+    0 16px 22px -10px rgba(30, 24, 18, 0.5);
+}
+[data-room="gallery"][data-layout="spines"] [data-drop="shelf"] > [data-record-id]:not([style])::before {
+  content: "";
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  top: -17px;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(#e3c46a, #a8862f);
+  box-shadow: 0 3px 8px rgba(255, 232, 170, 0.8);
+}
+
+/* ---------- Listening nook: weather outside the window ----------
+ * Budget: 3 layers at most, transform/opacity animations only (compositor), no filters, no JS per frame,
+ * the window has contain: strict. Phones run one moving layer. Reduced motion: a still picture.
+ */
+.tl-weather {
+  background: linear-gradient(#5f6c78, #8c98a3);
+  --tl-skyline:
+    linear-gradient(#000, #000) 0 100% / 16% 48% no-repeat, linear-gradient(#000, #000) 18% 100% / 12% 72% no-repeat,
+    linear-gradient(#000, #000) 33% 100% / 15% 40% no-repeat, linear-gradient(#000, #000) 52% 100% / 10% 84% no-repeat,
+    linear-gradient(#000, #000) 66% 100% / 17% 56% no-repeat, linear-gradient(#000, #000) 87% 100% / 9% 66% no-repeat,
+    linear-gradient(#000, #000) 100% 100% / 11% 44% no-repeat;
+}
+.tl-weather i {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* Rain: two sheets of falling dashes, slightly slanted. */
+[data-weather="rain"] .tl-weather {
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 115%, rgba(30, 40, 50, 0.5), transparent 70%),
+    linear-gradient(#56636f, #8793a0);
+}
+[data-weather="rain"] .tl-w1,
+[data-weather="rain"] .tl-w2 {
+  inset: -100% -20% 0;
+  background: linear-gradient(180deg, transparent 60%, rgba(222, 232, 242, 0.42) 60%) 0 0 / 1px 31px;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 13px);
+  mask: repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 13px);
+  transform: rotate(9deg);
+  animation: tl-rain 0.7s linear infinite;
+  will-change: transform;
+}
+[data-weather="rain"] .tl-w2 {
+  background-size: 1px 34px;
+  -webkit-mask: repeating-linear-gradient(90deg, transparent 0 6px, #000 6px 7px, transparent 7px 19px);
+  mask: repeating-linear-gradient(90deg, transparent 0 6px, #000 6px 7px, transparent 7px 19px);
+  opacity: 0.6;
+  animation-duration: 1.05s;
+}
+/* Drops on the glass: static. */
+[data-weather="rain"] .tl-w3 {
+  background:
+    radial-gradient(circle, rgba(230, 238, 246, 0.5) 1px, transparent 2px) 3px 5px / 23px 19px,
+    radial-gradient(circle, rgba(230, 238, 246, 0.35) 1.4px, transparent 2.4px) 12px 11px / 37px 29px;
+}
+@keyframes tl-rain {
+  from {
+    transform: rotate(9deg) translateY(0);
+  }
+  to {
+    transform: rotate(9deg) translateY(50%);
+  }
+}
+
+/* Snow: two layers of flakes drifting down at different speeds. */
+[data-weather="snow"] .tl-weather {
+  background:
+    radial-gradient(ellipse 120% 30% at 50% 110%, rgba(245, 248, 252, 0.85), transparent 70%),
+    linear-gradient(#5a6880, #9eabbd);
+}
+[data-weather="snow"] .tl-w1,
+[data-weather="snow"] .tl-w2 {
+  inset: -100% -10% 0;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.1px, transparent 1.8px) 0 0 / 21px 23px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.8) 1px, transparent 1.7px) 10px 12px / 29px 31px;
+  animation: tl-snow 16s linear infinite;
+  will-change: transform;
+}
+[data-weather="snow"] .tl-w2 {
+  background:
+    radial-gradient(circle, #fff 1.8px, transparent 2.6px) 7px 3px / 43px 47px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.85) 1.5px, transparent 2.3px) 25px 30px / 53px 41px;
+  animation-duration: 11s;
+}
+@keyframes tl-snow {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(6px, 25%);
+  }
+  100% {
+    transform: translate(0, 50%);
+  }
+}
+
+/* Fog: soft banks sliding past a line of trees. */
+[data-weather="fog"] .tl-weather {
+  background:
+    radial-gradient(ellipse 4% 46% at 9% 100%, #8f9896 60%, transparent 63%),
+    radial-gradient(ellipse 3% 34% at 15% 100%, #99a19f 60%, transparent 63%),
+    radial-gradient(ellipse 4.5% 52% at 31% 100%, #949c9a 60%, transparent 63%),
+    radial-gradient(ellipse 3% 30% at 38% 100%, #a0a8a6 60%, transparent 63%),
+    radial-gradient(ellipse 4% 40% at 62% 100%, #969e9c 60%, transparent 63%),
+    radial-gradient(ellipse 5% 56% at 79% 100%, #8d9694 60%, transparent 63%),
+    radial-gradient(ellipse 3% 32% at 90% 100%, #9ea6a4 60%, transparent 63%),
+    linear-gradient(#b3bab9, #cdd2cf);
+}
+[data-weather="fog"] .tl-w1,
+[data-weather="fog"] .tl-w2 {
+  inset: 0 -100% 0 0;
+  background:
+    radial-gradient(ellipse 30% 40% at 25% 60%, rgba(236, 239, 236, 0.75), transparent 70%) 0 0 / 50% 100%
+    repeat-x,
+    radial-gradient(ellipse 25% 30% at 75% 35%, rgba(236, 239, 236, 0.55), transparent 70%) 0 0 / 50% 100%
+    repeat-x;
+  animation: tl-fog 48s linear infinite;
+  will-change: transform;
+}
+[data-weather="fog"] .tl-w2 {
+  inset: 20% -100% 0 0;
+  opacity: 0.8;
+  animation-duration: 75s;
+  animation-direction: reverse;
+}
+@keyframes tl-fog {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* City at night: a skyline with lit windows; a few of them switch on and off. */
+[data-weather="city"] .tl-weather {
+  background:
+    radial-gradient(circle at 80% 22%, #f4ecd4 6px, rgba(244, 236, 212, 0.25) 7px, transparent 22px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 0.6px, transparent 1px) 0 0 / 37px 23px,
+    linear-gradient(#0e1130, #2b2552 70%, #4a3460);
+}
+[data-weather="city"] .tl-w3 {
+  background: #111225;
+  -webkit-mask: var(--tl-skyline);
+  mask: var(--tl-skyline);
+}
+[data-weather="city"] .tl-w1,
+[data-weather="city"] .tl-w2 {
+  inset: 12% 3% 4%;
+  z-index: 1;
+  background: radial-gradient(circle, rgba(255, 206, 120, 0.85) 0.9px, transparent 1.4px) 0 0 / 7px 9px;
+  -webkit-mask: var(--tl-skyline);
+  mask: var(--tl-skyline);
+  opacity: 0.35;
+}
+[data-weather="city"] .tl-w2 {
+  background: radial-gradient(circle, #ffd58a 1.1px, transparent 1.6px) 2px 4px / 23px 27px;
+  opacity: 1;
+  animation: tl-twinkle 9s steps(1, end) infinite;
+}
+@keyframes tl-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.35;
+  }
+  70% {
+    opacity: 0.8;
+  }
+}
+
+/* Low-end budget on phones: one moving layer. */
+@media (max-width: 899px) {
+  [data-weather="rain"] .tl-w2,
+  [data-weather="snow"] .tl-w2,
+  [data-weather="fog"] .tl-w2 {
+    animation: none;
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-weather] .tl-weather i {
+    animation: none;
+  }
+}

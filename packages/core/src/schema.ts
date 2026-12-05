@@ -23,8 +23,23 @@ export const RecordKind = z.enum(['album', 'mixtape'])
 export const RecordStatus = z.enum(['saved', 'gone', 'removed'])
 export const Service = z.enum(['spotify', 'apple', 'navidrome'])
 export const Format = z.enum(['vinyl', 'cd', 'cassette'])
-export const Wood = z.enum(['walnut', 'oak', 'ash'])
-export const Wallpaper = z.enum(['living_room', 'home_office', 'kitchen', 'late_night', 'beach_house'])
+/** Shelf and furniture material (Style sheet). The name stays `wood` though some are not wood. */
+export const Wood = z.enum(['walnut', 'oak', 'ash', 'cherry', 'ebonised_oak', 'plywood', 'painted_metal'])
+export const Wallpaper = z.enum([
+  'living_room',
+  'home_office',
+  'kitchen',
+  'late_night',
+  'beach_house',
+  'gallery',
+  'listening_nook',
+])
+/** How records sit on a shelf: face-out covers, spine-out, or a flip bin (Style sheet). */
+export const ShelfLayout = z.enum(['covers', 'spines', 'bin'])
+/** Shelf builder: a closed cabinet, or wall planks on hidden, iron or brass brackets. */
+export const ShelfFrame = z.enum(['cabinet', 'floating', 'iron', 'brass'])
+/** Shelf builder: thickness of the shelf board (the lip that carries the label). */
+export const ShelfEdge = z.enum(['slim', 'standard', 'chunky'])
 export const ShelfKind = z.enum(['shelf', 'crate'])
 export const SeparatorKind = z.enum(['artist_letter', 'artist', 'era', 'theme', 'mood', 'format', 'custom'])
 export const StackItemKind = z.enum(['record', 'stack'])
@@ -76,6 +91,11 @@ export const Room = z.object({
   wood: Wood,
   /** Vinyl: pause at the halfway track so you "flip to side B" (UX spec §10). */
   side_b_pause: z.boolean(),
+  /** Shelf view (Style sheet). Older rows and exports have none: covers. */
+  layout: ShelfLayout.default('covers'),
+  /** Shelf builder (Style sheet). Older rows and exports have none: today's cabinet. */
+  shelf_frame: ShelfFrame.default('cabinet'),
+  shelf_edge: ShelfEdge.default('standard'),
   updated_at: Millis,
 })
 
@@ -167,6 +187,9 @@ export type Service = z.infer<typeof Service>
 export type Format = z.infer<typeof Format>
 export type Wallpaper = z.infer<typeof Wallpaper>
 export type Wood = z.infer<typeof Wood>
+export type ShelfLayout = z.infer<typeof ShelfLayout>
+export type ShelfFrame = z.infer<typeof ShelfFrame>
+export type ShelfEdge = z.infer<typeof ShelfEdge>
 export type ShelfKind = z.infer<typeof ShelfKind>
 export type SeparatorKind = z.infer<typeof SeparatorKind>
 export type StackItemKind = z.infer<typeof StackItemKind>

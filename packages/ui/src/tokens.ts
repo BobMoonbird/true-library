@@ -26,6 +26,12 @@ export const wood: Record<Wood, { wood: string; 'wood-hi': string; 'wood-lo': st
   walnut: { wood: '#6B4429', 'wood-hi': '#86593A', 'wood-lo': '#43291A' },
   oak: { wood: '#B4834F', 'wood-hi': '#CB9C68', 'wood-lo': '#8A5E33' },
   ash: { wood: '#D3C09E', 'wood-hi': '#E5D7BC', 'wood-lo': '#B29B77' },
+  cherry: { wood: '#8E3F2A', 'wood-hi': '#A9563C', 'wood-lo': '#5E2618' },
+  ebonised_oak: { wood: '#2B2624', 'wood-hi': '#433B37', 'wood-lo': '#161311' },
+  /** Birch plywood: pale faces, the layered edge is drawn on the shelf lip. */
+  plywood: { wood: '#D9BF93', 'wood-hi': '#E8D3AE', 'wood-lo': '#B89A6C' },
+  /** Powder-coated steel, a muted green. */
+  painted_metal: { wood: '#4E6458', 'wood-hi': '#647B6E', 'wood-lo': '#34453C' },
 }
 
 export const font = {
@@ -170,6 +176,24 @@ export const wallpapers: Record<Wallpaper, WallpaperStyle> = {
     wall: 'background-color:#D6E4E3;background-image:radial-gradient(ellipse at 12% 0%,rgba(255,243,210,.85),transparent 50%),repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(70,115,125,.07) 0 1px,transparent 1px 5px)',
     floor:
       'linear-gradient(rgba(0,0,0,.14),transparent 35%),repeating-linear-gradient(90deg,#D9C9AE 0 160px,#BFAE90 160px 162px,#E3D5BC 162px 330px,#BFAE90 330px 332px)',
+  },
+  gallery: {
+    name: 'Quiet gallery',
+    dark: false,
+    // Limewashed white wall, three pools of light from the ceiling track (drawn in RoomDecor), a faint concrete grain.
+    wall: 'background-color:#ECE8E1;background-image:radial-gradient(ellipse 22% 42% at 18% 0%,rgba(255,246,226,.9),transparent 70%),radial-gradient(ellipse 22% 42% at 50% 0%,rgba(255,246,226,.9),transparent 70%),radial-gradient(ellipse 22% 42% at 82% 0%,rgba(255,246,226,.9),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.35),rgba(120,110,96,.10)),repeating-radial-gradient(circle at 30% 40%,rgba(90,84,76,.035) 0 1px,transparent 1px 3px)',
+    // Polished concrete with saw-cut seams.
+    floor:
+      'linear-gradient(rgba(255,255,255,.18),transparent 30%,rgba(0,0,0,.10)),repeating-linear-gradient(90deg,#B9B4AC 0 238px,#A39D94 238px 240px),#B9B4AC',
+  },
+  listening_nook: {
+    name: 'Listening nook',
+    dark: true,
+    // Dark plum-brown panelling under a warm reading lamp; the window and its weather come from RoomDecor.
+    wall: 'background-color:#3B2A26;background-image:radial-gradient(ellipse 45% 60% at 88% 4%,rgba(255,186,112,.34),transparent 70%),linear-gradient(180deg,transparent 62%,rgba(0,0,0,.22) 62%,rgba(0,0,0,.22) 62.4%,rgba(255,255,255,.04) 62.4%,transparent 64%),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 46px)',
+    // A woven rug over dark boards.
+    floor:
+      'linear-gradient(rgba(0,0,0,.45),transparent 45%),linear-gradient(90deg,transparent 6%,#6E3326 6% 7%,#9A5638 7% 8.5%,#7D3C2A 8.5% 91.5%,#9A5638 91.5% 93%,#6E3326 93% 94%,transparent 94%) 0 26px/100% 100% no-repeat,repeating-linear-gradient(90deg,#3E2A1C 0 120px,#2A1C12 120px 122px,#47301F 122px 260px,#2A1C12 260px 262px)',
   },
 }
 

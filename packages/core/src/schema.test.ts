@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { changeFor } from './changes'
 import { recordIdFromUri } from './ids'
-import { LibraryRecord, rowId, tableSchemas } from './schema'
+import { LibraryRecord, type Room, rowId, tableSchemas } from './schema'
 import { record, smallLibrary, T0 } from './test/fixtures'
 
 describe('schema v1', () => {
@@ -10,6 +10,16 @@ describe('schema v1', () => {
     for (const r of lib.records) expect(tableSchemas.record.parse(r)).toEqual(r)
     for (const s of lib.shelves) expect(tableSchemas.shelf.parse(s)).toEqual(s)
     for (const r of lib.rooms) expect(tableSchemas.room.parse(r)).toEqual(r)
+  })
+
+  test('a room from before the Style shelf settings parses with defaults', () => {
+    const { layout: _l, shelf_frame: _f, shelf_edge: _e, ...old } = smallLibrary().rooms[0] as Room
+    expect(tableSchemas.room.parse(old)).toMatchObject({
+      layout: 'covers',
+      shelf_frame: 'cabinet',
+      shelf_edge: 'standard',
+    })
+    expect(tableSchemas.room.safeParse({ ...old, wood: 'bamboo' }).success).toBe(false)
   })
 
   test('rejects bad rows', () => {

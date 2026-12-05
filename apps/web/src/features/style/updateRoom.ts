@@ -2,7 +2,9 @@ import type { Room } from '@tl/core'
 import { deviceId, type LibraryDB, writeRows } from '../../data/db'
 
 /** The room fields the Style sheet changes (UX spec §11). */
-export type StylePatch = Partial<Pick<Room, 'wallpaper' | 'wood' | 'format' | 'side_b_pause'>>
+export type StylePatch = Partial<
+  Pick<Room, 'wallpaper' | 'wood' | 'format' | 'side_b_pause' | 'layout' | 'shelf_frame' | 'shelf_edge'>
+>
 
 /**
  * Change the room's look or listening setting. Local write plus an outbox entry for M2 sync.

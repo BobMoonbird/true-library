@@ -1,0 +1,91 @@
+/*
+ * Room light (#50) and ambient colour (#57). RoomLight.tsx writes the --tl-light-* values on <html>;
+ * this paints them on rooms whose root has data-room-light (Room, Play). Light lands on the wall,
+ * the floor and the furniture only: never on artwork, and it sits under the shelves and text.
+ * .tl-wall::after belongs to this layer.
+ */
+@property --tl-light-wash {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tl-light-sun {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tl-light-lamp {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tl-light-ambient {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tl-ambient-mat {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tl-ambient-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tl-light-sun-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+:root {
+  --tl-light-lamp-x: 84%;
+  --tl-light-ambient-x: 78%;
+  transition:
+    --tl-light-wash 2.4s ease,
+    --tl-light-sun 2.4s ease,
+    --tl-light-sun-x 2.4s ease,
+    --tl-light-lamp 2.4s ease,
+    --tl-light-ambient 1.6s ease,
+    --tl-ambient-mat 1.6s ease,
+    --tl-ambient-glow 1.6s ease;
+}
+@media (max-width: 899px) {
+  /* Phone: no side zone, so the lamp and the record's glow hang over the top of the room. */
+  :root {
+    --tl-light-lamp-x: 88%;
+    --tl-light-ambient-x: 60%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
+}
+
+[data-room-light] > .tl-wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    /* desk lamp: a warm pool from the top corner */
+    radial-gradient(ellipse 46% 62% at var(--tl-light-lamp-x) 8%, var(--tl-light-lamp), transparent 72%),
+    /* the playing record's colour, softly around the player */
+    radial-gradient(
+      ellipse 52% 58% at var(--tl-light-ambient-x) 34%,
+      var(--tl-light-ambient),
+      transparent 75%
+    ),
+    /* sunlight through an unseen window, slanting across the wall */
+    linear-gradient(
+      100deg,
+      transparent calc(var(--tl-light-sun-x) - 22%),
+      var(--tl-light-sun) calc(var(--tl-light-sun-x) - 6%),
+      var(--tl-light-sun) calc(var(--tl-light-sun-x) + 4%),
+      transparent calc(var(--tl-light-sun-x) + 20%)
+    ),
+    var(--tl-light-wash);
+}

@@ -87,6 +87,30 @@
   --tl-wood-lo: #B29B77;
 }
 
+[data-wood='cherry'] {
+  --tl-wood: #8E3F2A;
+  --tl-wood-hi: #A9563C;
+  --tl-wood-lo: #5E2618;
+}
+
+[data-wood='ebonised_oak'] {
+  --tl-wood: #2B2624;
+  --tl-wood-hi: #433B37;
+  --tl-wood-lo: #161311;
+}
+
+[data-wood='plywood'] {
+  --tl-wood: #D9BF93;
+  --tl-wood-hi: #E8D3AE;
+  --tl-wood-lo: #B89A6C;
+}
+
+[data-wood='painted_metal'] {
+  --tl-wood: #4E6458;
+  --tl-wood-hi: #647B6E;
+  --tl-wood-lo: #34453C;
+}
+
 [data-format='cd'] {
   --tl-spine-h: 108px;
   --tl-face-w: 108px;
@@ -168,4 +192,23 @@
 
 .tl-wall[data-wallpaper='beach_house'] .tl-floor {
   background: linear-gradient(rgba(0,0,0,.14),transparent 35%),repeating-linear-gradient(90deg,#D9C9AE 0 160px,#BFAE90 160px 162px,#E3D5BC 162px 330px,#BFAE90 330px 332px);
+}
+
+.tl-wall[data-wallpaper='gallery'] {
+  background-color:#ECE8E1;
+  background-image:radial-gradient(ellipse 22% 42% at 18% 0%,rgba(255,246,226,.9),transparent 70%),radial-gradient(ellipse 22% 42% at 50% 0%,rgba(255,246,226,.9),transparent 70%),radial-gradient(ellipse 22% 42% at 82% 0%,rgba(255,246,226,.9),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.35),rgba(120,110,96,.10)),repeating-radial-gradient(circle at 30% 40%,rgba(90,84,76,.035) 0 1px,transparent 1px 3px);
+}
+
+.tl-wall[data-wallpaper='gallery'] .tl-floor {
+  background: linear-gradient(rgba(255,255,255,.18),transparent 30%,rgba(0,0,0,.10)),repeating-linear-gradient(90deg,#B9B4AC 0 238px,#A39D94 238px 240px),#B9B4AC;
+}
+
+.tl-wall[data-wallpaper='listening_nook'] {
+  background-color:#3B2A26;
+  background-image:radial-gradient(ellipse 45% 60% at 88% 4%,rgba(255,186,112,.34),transparent 70%),linear-gradient(180deg,transparent 62%,rgba(0,0,0,.22) 62%,rgba(0,0,0,.22) 62.4%,rgba(255,255,255,.04) 62.4%,transparent 64%),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 46px);
+  --tl-room-ink: #F4EEE3;
+}
+
+.tl-wall[data-wallpaper='listening_nook'] .tl-floor {
+  background: linear-gradient(rgba(0,0,0,.45),transparent 45%),linear-gradient(90deg,transparent 6%,#6E3326 6% 7%,#9A5638 7% 8.5%,#7D3C2A 8.5% 91.5%,#9A5638 91.5% 93%,#6E3326 93% 94%,transparent 94%) 0 26px/100% 100% no-repeat,repeating-linear-gradient(90deg,#3E2A1C 0 120px,#2A1C12 120px 122px,#47301F 122px 260px,#2A1C12 260px 262px);
 }
