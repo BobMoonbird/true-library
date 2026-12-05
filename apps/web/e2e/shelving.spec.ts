@@ -120,7 +120,10 @@ test('drag a record between shelves with the gap label, then Ctrl+Z', async ({ p
   await expect(page.locator('.tl-drag-caret')).toBeVisible()
   await page.mouse.up()
   await expect(page.getByRole('status').getByText('Homogenic → Late Night, 2 of 6')).toBeVisible()
-  expect((await titlesOn(page, 'Late Night')).slice(0, 3)).toEqual(['Blue', 'Homogenic', 'Kind of Blue'])
+  // The toast follows the write; the shelf re-renders from IndexedDB a moment later.
+  await expect
+    .poll(async () => (await titlesOn(page, 'Late Night')).slice(0, 3))
+    .toEqual(['Blue', 'Homogenic', 'Kind of Blue'])
   await expectValid(page)
 
   // The click that ends a drag doesn't open the record sheet.
