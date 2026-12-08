@@ -148,3 +148,24 @@ test('my own photo becomes the wall, stays after a reload, and can be turned off
   await again.getByRole('button', { name: 'Remove photo' }).click()
   await expect(again.getByRole('button', { name: 'Use my own photo…' })).toBeVisible()
 })
+
+test('record names can be hidden from the shelves and come back after a reload', async ({ page }) => {
+  await page.goto('./?demo=reset#/room')
+  const firstRecord = page.locator('[data-shelf] [data-record-id]').first()
+  const name = firstRecord.locator('div').last()
+  await expect(name).toBeVisible()
+
+  const sheet = await openStyle(page)
+  const names = sheet.getByRole('switch', { name: 'Show record names' })
+  await expect(names).toHaveAttribute('aria-checked', 'true')
+  await names.click()
+  await expect(names).toHaveAttribute('aria-checked', 'false')
+  await expect(page.locator('html')).toHaveAttribute('data-record-names', 'off')
+  await expect(name).toBeHidden()
+  // The record keeps its name for screen readers.
+  await expect(firstRecord).toHaveAttribute('aria-label', / by /)
+
+  await page.goto('./#/room')
+  await expect(page.locator('html')).toHaveAttribute('data-record-names', 'off')
+  await expect(page.locator('[data-shelf] [data-record-id]').first().locator('div').last()).toBeHidden()
+})

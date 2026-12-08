@@ -80,6 +80,7 @@ beforeEach(async () => {
     layout: 'covers',
     shelf_frame: 'cabinet',
     shelf_edge: 'standard',
+    show_record_names: true,
     updated_at: 1,
   }
   await db.rooms.put(room)

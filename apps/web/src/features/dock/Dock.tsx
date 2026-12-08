@@ -80,6 +80,7 @@ export function Dock() {
                     type="button"
                     className={s.card}
                     data-record-id={r.id}
+                    aria-label={`${r.title} by ${r.artist}`}
                     onClick={() => open(r)}
                     style={{ '--r': `${tilt(r.id)}deg` } as React.CSSProperties}
                   >
@@ -123,6 +124,7 @@ export function Dock() {
                       type="button"
                       className={s.card}
                       data-record-id={r.id}
+                      aria-label={`${r.title} by ${r.artist}`}
                       onClick={() => open(r)}
                     >
                       <Cover record={r} className={s.art} />

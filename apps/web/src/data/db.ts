@@ -103,6 +103,17 @@ export class LibraryDB extends Dexie {
             room.shelf_edge ??= 'standard'
           })
       })
+    // Style: "Show record names" (on for every room that had none).
+    this.version(4)
+      .stores({})
+      .upgrade(async (tx) => {
+        await tx
+          .table<Room>('rooms')
+          .toCollection()
+          .modify((room) => {
+            room.show_record_names ??= true
+          })
+      })
   }
 }
 

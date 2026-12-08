@@ -160,3 +160,13 @@
 :global(html[data-dragging]) .dock[data-idle] {
   display: block;
 }
+
+/* Style → Show record names off: sleeves only (names stay in the record sheet). */
+:global([data-record-names="off"]) .paper,
+:global([data-record-names="off"]) .card .t,
+:global([data-record-names="off"]) .card .a {
+  display: none;
+}
+:global([data-record-names="off"]) .rack .card {
+  padding-bottom: 8px;
+}

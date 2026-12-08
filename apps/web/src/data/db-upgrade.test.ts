@@ -50,6 +50,7 @@ test('v3 upgrade carries the old per-browser shelf view onto the room', async ()
     layout: 'bin',
     shelf_frame: 'cabinet',
     shelf_edge: 'standard',
+    show_record_names: true,
   })
   db.close()
 })

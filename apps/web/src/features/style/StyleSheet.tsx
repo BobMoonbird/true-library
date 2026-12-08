@@ -40,8 +40,8 @@ const EDGES: [ShelfEdge, string][] = [
 ]
 
 /**
- * Style (UX spec §11): wallpaper, shelf view, format, furniture material, shelf builder and the
- * side B pause. Every choice is stored on the room right away, so the room behind the sheet changes
+ * Style (UX spec §11): wallpaper, shelf view, format, furniture material, shelf builder, record
+ * names and the side B pause. Every choice is stored on the room right away, so the room behind the sheet changes
  * as you tap. The shelf view moved here from the room header (#58).
  */
 export function StyleSheet({ onClose }: { onClose: () => void }) {
@@ -92,6 +92,19 @@ export function StyleSheet({ onClose }: { onClose: () => void }) {
                 </button>
               ))}
             </div>
+            <button
+              type="button"
+              role="switch"
+              className={s.toggle}
+              aria-checked={room?.show_record_names !== false}
+              onClick={() => room && set({ show_record_names: room.show_record_names === false })}
+            >
+              <span className={s.sw} aria-hidden="true" />
+              Show record names
+            </button>
+            <p className={`muted ${s.hint}`}>
+              Off: records sit on the shelves as artwork only. Tap one to see what it is.
+            </p>
           </fieldset>
 
           <fieldset className={s.group}>

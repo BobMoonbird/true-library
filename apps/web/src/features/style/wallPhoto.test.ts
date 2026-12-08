@@ -27,6 +27,7 @@ const room: Room = {
   layout: 'covers',
   shelf_frame: 'cabinet',
   shelf_edge: 'standard',
+  show_record_names: true,
   updated_at: T,
 }
 const prepared = () => ({

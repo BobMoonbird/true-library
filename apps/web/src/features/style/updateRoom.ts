@@ -3,7 +3,17 @@ import { deviceId, type LibraryDB, writeRows } from '../../data/db'
 
 /** The room fields the Style sheet changes (UX spec §11). */
 export type StylePatch = Partial<
-  Pick<Room, 'wallpaper' | 'wood' | 'format' | 'side_b_pause' | 'layout' | 'shelf_frame' | 'shelf_edge'>
+  Pick<
+    Room,
+    | 'wallpaper'
+    | 'wood'
+    | 'format'
+    | 'side_b_pause'
+    | 'layout'
+    | 'shelf_frame'
+    | 'shelf_edge'
+    | 'show_record_names'
+  >
 >
 
 /**
