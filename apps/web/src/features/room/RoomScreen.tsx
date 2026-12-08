@@ -63,7 +63,7 @@ export function RoomScreen() {
   )
   const shelfNames = [
     ...new Set(
-      hits.map((r) => (r.shelf_id ? shelves?.find((x) => x.id === r.shelf_id)?.name : 'on the table')),
+      hits.map((r) => (r.shelf_id ? shelves?.find((x) => x.id === r.shelf_id)?.name : 'New in collection')),
     ),
   ]
 
@@ -90,7 +90,7 @@ export function RoomScreen() {
           <h1>{room?.name ?? 'Living room'}</h1>
           {/* The counts stay for screen readers only; the room speaks for itself (quieter header). */}
           <div className="sr-only">
-            {records.length} records · {shelves?.length ?? 0} shelves · {table.length} on the table
+            {records.length} records · {shelves?.length ?? 0} shelves · {table.length} new in collection
           </div>
         </div>
         {!empty && (

@@ -116,11 +116,12 @@ function FlipThrough() {
       n: byPlace.get(sh.id)?.length ?? 0,
       f: { shelf: sh.id } as Filter,
     })),
-    { key: 'table', label: 'On the table', n: byPlace.get('')?.length ?? 0, f: 'table' },
+    { key: 'table', label: 'New in collection', n: byPlace.get('')?.length ?? 0, f: 'table' },
     { key: 'dusty', label: 'Gathering dust', n: dusty.length, f: 'dusty' },
   ]
   const keyOf = (f: Filter) => (typeof f === 'string' ? f : f.shelf)
-  const where = (r: LibraryRecord) => (r.shelf_id ? (shelfName.get(r.shelf_id) ?? 'A shelf') : 'On the table')
+  const where = (r: LibraryRecord) =>
+    r.shelf_id ? (shelfName.get(r.shelf_id) ?? 'A shelf') : 'New in collection'
 
   return (
     <section className={s.panel} aria-label="Flip through">
@@ -192,7 +193,7 @@ function FlipThrough() {
               disabled={stacked.has(cur.id)}
               onClick={() => void stackWithUndo(cur.id, null)}
             >
-              {stacked.has(cur.id) ? 'In the stack' : '+ Stack'}
+              {stacked.has(cur.id) ? 'In Play next' : '+ Play next'}
             </button>
             <button type="button" className={s.arrow} aria-label="Next record" onClick={() => move(1)}>
               →
@@ -280,13 +281,7 @@ function NowPlaying() {
               </div>
             ) : null)}
         </>
-      ) : (
-        <p className={s.note}>
-          {vinyl
-            ? 'Nothing on the platter. Pick a record, or drag one onto the turntable.'
-            : `Nothing in the ${room?.format === 'cd' ? 'tray' : 'deck'}. Pick a record, or drag one onto the player.`}
-        </p>
-      )}
+      ) : null}
     </section>
   )
 }

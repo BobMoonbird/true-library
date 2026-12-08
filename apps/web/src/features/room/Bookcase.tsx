@@ -50,8 +50,6 @@ export function ShelfCompartment({
   const View = recordViewFor[layout]
   const [caption, setCaption] = useState<string | null>(null)
   const marks = records.map(marksFor)
-  const playing = marks.some((m) => m.playing)
-  const stacked = marks.filter((m) => m.stacked).length
 
   return (
     <div className={s.compartment} data-shelf-id={shelf.id}>
@@ -92,11 +90,6 @@ export function ShelfCompartment({
         {layout === 'bin' && records.length > 0 && (
           <span className={s.caption}>{caption ?? 'Point at a record to read it'}</span>
         )}
-        <span className={s.marks}>
-          {playing && <i style={{ background: 'var(--tl-accent)' }} title="Playing" />}
-          {stacked > 0 && <i style={{ background: '#F4EEE3' }} title={`${stacked} in the stack`} />}
-          <span className={s.count}>{records.length}</span>
-        </span>
       </div>
     </div>
   )

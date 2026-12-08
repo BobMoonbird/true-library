@@ -73,7 +73,7 @@ async function guard<T>(fn: () => Promise<T>): Promise<T | null> {
 }
 
 export async function shelfName(place: Place): Promise<string> {
-  if (place === null) return 'the table'
+  if (place === null) return 'New in collection'
   return (await db.shelves.get(place))?.name ?? 'a shelf'
 }
 
@@ -86,7 +86,7 @@ export async function place(recordId: string, place: Place, index: number): Prom
   )
   if (!done) return false
   const { record, index: at, count } = done.result
-  if (place === null) withUndo(`${record.title} is back on the table`, done.step)
+  if (place === null) withUndo(`${record.title} is back in New in collection`, done.step)
   else withUndo(`${record.title} → ${await shelfName(place)}, ${at + 1} of ${count}`, done.step)
   return true
 }
@@ -146,7 +146,7 @@ export async function removeShelf(shelfId: string): Promise<void> {
   )
   withUndo(
     result
-      ? `${shelf.name} removed. ${result} record${result > 1 ? 's' : ''} back on the table`
+      ? `${shelf.name} removed. ${result} record${result > 1 ? 's' : ''} back in New in collection`
       : `${shelf.name} removed`,
     step,
   )
@@ -175,7 +175,7 @@ export async function restoreRecord(recordId: string): Promise<void> {
   const { step, result } = await tracked('restore', [{ table: 'record', id: recordId }], (ctx) =>
     restoreToLibrary(db, recordId, ctx),
   )
-  withUndo(`${result.title} is back on the table`, step)
+  withUndo(`${result.title} is back in New in collection`, step)
 }
 
 /** "Late Night, 4 of 12 · next to X and Y" for the record sheet. */
@@ -184,7 +184,7 @@ export function describePlace(
   siblings: readonly LibraryRecord[],
   shelf: string | null,
 ): string {
-  if (!record.shelf_id) return 'On the table, waiting for a place'
+  if (!record.shelf_id) return 'New in collection, waiting for a place'
   const list = [...siblings].sort(byPosition)
   const i = list.findIndex((r) => r.id === record.id)
   const near = [list[i - 1], list[i + 1]].filter(Boolean).map((r) => (r as LibraryRecord).title)

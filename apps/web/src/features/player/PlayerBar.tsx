@@ -105,7 +105,7 @@ export function PlayerBar() {
                 Up next: <b>{next.title}</b>
               </>
             ) : (
-              'Stack is empty'
+              'Play next is empty'
             )}
           </span>
           <Link to="/play" className={`${s.dev} ${p.now ? '' : s.off}`}>

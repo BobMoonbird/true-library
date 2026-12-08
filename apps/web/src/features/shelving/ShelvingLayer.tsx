@@ -27,7 +27,7 @@ export async function handleDrop(d: Drop): Promise<void> {
     case 'stack':
     case 'stack-end':
       if (sp) await sp.addToStack(d.recordId, d.kind === 'stack' ? (d.index ?? null) : null)
-      else toast('The Stack arrives soon')
+      else toast('Play next arrives soon')
       return
     case 'player':
       if (sp) await sp.playNow(d.recordId)

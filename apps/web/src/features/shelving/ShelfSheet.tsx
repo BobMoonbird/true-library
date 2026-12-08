@@ -144,7 +144,7 @@ export function ShelfSheet({ shelfId, onClose }: { shelfId: string; onClose: () 
           <>
             <p>
               {records.length
-                ? `Its ${records.length} record${records.length === 1 ? '' : 's'} go back to the table. No record is deleted.`
+                ? `Its ${records.length} record${records.length === 1 ? '' : 's'} go back to New in collection. No record is deleted.`
                 : 'The shelf is empty.'}
             </p>
             <div className={s.row}>

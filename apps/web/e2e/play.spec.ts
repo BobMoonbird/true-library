@@ -197,19 +197,19 @@ test('a Stack plays in order: the first record starts and leaves the Stack, the 
 
   // Blue is first in the crate, then Kind of Blue.
   await expect(flip.getByText('Blue', { exact: true })).toBeVisible()
-  await flip.getByRole('button', { name: '+ Stack' }).click()
-  await expect(flip.getByRole('button', { name: 'In the stack' })).toBeVisible()
+  await flip.getByRole('button', { name: '+ Play next' }).click()
+  await expect(flip.getByRole('button', { name: 'In Play next' })).toBeVisible()
   await flip.getByRole('button', { name: 'Next record' }).click()
   await expect(flip.getByText('Kind of Blue', { exact: true })).toBeVisible()
-  await flip.getByRole('button', { name: '+ Stack' }).click()
+  await flip.getByRole('button', { name: '+ Play next' }).click()
 
-  await page.getByRole('tab', { name: /Stack/ }).click()
-  await expect(page.getByRole('tab', { name: /Stack/ })).toContainText('2')
-  await page.getByRole('button', { name: 'Play the stack' }).click()
+  await page.getByRole('tab', { name: /Play next/ }).click()
+  await expect(page.getByRole('tab', { name: /Play next/ })).toContainText('2')
+  await page.getByRole('button', { name: 'Play all' }).click()
 
   await expect.poll(() => fake.context).toBe('spotify:album:demo000')
   await expect(player(page)).toContainText('Joni Mitchell')
-  await expect(page.getByRole('tab', { name: /Stack/ })).toContainText('1')
+  await expect(page.getByRole('tab', { name: /Play next/ })).toContainText('1')
 
   // The now-playing panel lists the tracks, split into sides.
   const np = page.getByRole('region', { name: 'Now playing' })
@@ -223,7 +223,7 @@ test('a Stack plays in order: the first record starts and leaves the Stack, the 
   fake.progress = 0
   await expect.poll(() => fake.context, POLL).toBe('spotify:album:demo001')
   await expect(player(page)).toContainText('Miles Davis', POLL)
-  await expect(page.getByRole('tab', { name: /Stack/ })).toContainText('0')
+  await expect(page.getByRole('tab', { name: /Play next/ })).toContainText('0')
 })
 
 test('side B pause: playback stops at the halfway track until you flip the record', async ({ page }) => {
@@ -323,14 +323,14 @@ test('the record sheet plays a record and stacks it, with undo', async ({ page }
   const fake = newFake()
   await signedInDemo(page, fake)
   const flip = page.getByRole('region', { name: 'Flip through' })
-  const stackTab = page.getByRole('tab', { name: /Stack/ })
+  const stackTab = page.getByRole('tab', { name: /Play next/ })
 
   // Tapping the raised record opens its sheet.
   await flip.getByRole('button', { name: 'Blue by Joni Mitchell' }).click()
   const sheet = page.getByRole('dialog', { name: 'Blue' })
-  await sheet.getByRole('button', { name: '+ Stack' }).click()
+  await sheet.getByRole('button', { name: '+ Play next' }).click()
   await expect(stackTab).toContainText('1')
-  await expect(sheet.getByRole('button', { name: 'Take off the stack' })).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Take off Play next' })).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(stackTab).toContainText('0')
 
@@ -385,7 +385,7 @@ test('a followed playlist plays without a track list and shows the now-playing t
   const uri = 'spotify:playlist:followed1'
   await addFollowedPlaylist(page, uri, 'Friday Finds')
   const flip = page.getByRole('region', { name: 'Flip through' })
-  await flip.getByRole('button', { name: /On the table/ }).click()
+  await flip.getByRole('button', { name: /New in collection/ }).click()
   const crateItem = flip.getByRole('button', { name: 'Friday Finds by Someone else' })
   await crateItem.click()
   await expect(crateItem).toHaveAttribute('aria-current', 'true')
@@ -419,14 +419,4 @@ test('the no-device sheet says how to wake Spotify on this kind of screen (#44)'
     await expect(sheet).toContainText('On a phone, open the Spotify app once.')
     await expect(link).toHaveCount(0)
   }
-})
-
-test('the Stack says to keep True Library open while it plays (#47)', async ({ page }) => {
-  await page.goto('./?demo=reset#/play')
-  const flip = page.getByRole('region', { name: 'Flip through' })
-  await page.getByRole('tab', { name: /Stack/ }).click()
-  const note = page.getByText('Keep True Library open to play the whole stack.', { exact: false })
-  await expect(note).toHaveCount(0)
-  await flip.getByRole('button', { name: '+ Stack' }).click()
-  await expect(note).toBeVisible()
 })

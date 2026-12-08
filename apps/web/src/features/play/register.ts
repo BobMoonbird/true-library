@@ -29,9 +29,9 @@ export async function stackWithUndo(recordId: string, index: number | null): Pro
   const created = before.length ? [] : (await itemKeys(recordId)).map((k) => ({ ...k, row: null }))
   const title = record?.title ?? 'It'
   withUndo(
-    at === 0 ? `${title} plays next` : `${title} is number ${at + 1} on the Stack`,
+    at === 0 ? `${title} plays next` : `${title} is number ${at + 1} in Play next`,
     [...before, ...created],
-    'Stack',
+    'Play next',
   )
   return at
 }
@@ -40,7 +40,7 @@ export async function unstackWithUndo(recordId: string): Promise<void> {
   const record = await db.records.get(recordId)
   const before = await snapshot(db, await itemKeys(recordId))
   if (!(await takeOffStack(recordId))) return
-  withUndo(`${record?.title ?? 'It'} is off the Stack`, before, 'Take off the stack')
+  withUndo(`${record?.title ?? 'It'} is off Play next`, before, 'Take off Play next')
 }
 
 export function registerStackAndPlay(): void {

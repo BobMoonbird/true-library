@@ -6,7 +6,7 @@ import s from './Sheets.module.css'
 
 /**
  * "Removed from your library" with Restore (UX spec §5, §9). Find → Saved on Spotify mounts this
- * after its lists. Restore puts the record back on the table.
+ * after its lists. Restore puts the record back in New in collection.
  */
 export function RemovedRecords() {
   const removed = useLiveQuery(
@@ -20,7 +20,7 @@ export function RemovedRecords() {
   return (
     <section className={s.removed} aria-label="Removed from your library">
       <h3 id="removed-h">Removed from your library · {removed.length}</h3>
-      <p className="muted">Still saved on Spotify. Restore puts a record back on the table.</p>
+      <p className="muted">Still saved on Spotify. Restore puts a record back in New in collection.</p>
       <ul>
         {removed.map((r) => (
           <li key={r.id}>

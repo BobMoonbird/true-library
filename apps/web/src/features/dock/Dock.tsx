@@ -37,7 +37,7 @@ export function Dock() {
   const idle = !dock.open && path === '/room'
 
   return (
-    <section className={s.dock} aria-label="The table and the Stack" data-idle={idle || undefined}>
+    <section className={s.dock} aria-label="New in collection and Play next" data-idle={idle || undefined}>
       <div className={s.head} role="tablist">
         <button
           type="button"
@@ -47,7 +47,7 @@ export function Dock() {
           onClick={() => toggleDockTab('table')}
           data-drop="table"
         >
-          On the table <span className={s.n}>{table.length}</span>
+          New in collection <span className={s.n}>{table.length}</span>
         </button>
         <button
           type="button"
@@ -57,7 +57,7 @@ export function Dock() {
           onClick={() => toggleDockTab('stack')}
           data-drop="stack-end"
         >
-          Stack <span className={s.n}>{stack.length}</span>
+          Play next <span className={s.n}>{stack.length}</span>
         </button>
         <span className={s.sp} />
         <button
@@ -72,48 +72,31 @@ export function Dock() {
       {dock.open && (
         <div className={s.body} role="tabpanel">
           {dock.tab === 'table' ? (
-            <>
-              <div className={s.tools}>
-                <p className={s.hint}>
-                  <b>New arrivals lie here until they get a place.</b> Drag one onto a shelf, or tap it.
-                </p>
-              </div>
-              <div className={`${s.list} ${s.tabletop}`} data-drop="table">
-                {table.length ? (
-                  table.map((r) => (
-                    <button
-                      key={r.id}
-                      type="button"
-                      className={s.card}
-                      data-record-id={r.id}
-                      onClick={() => open(r)}
-                      style={{ '--r': `${tilt(r.id)}deg` } as React.CSSProperties}
-                    >
-                      <Cover record={r} className={s.art} />
-                      <div className={s.paper}>
-                        <div className={s.t}>{r.title}</div>
-                        <div className={s.a}>{r.artist}</div>
-                      </div>
-                    </button>
-                  ))
-                ) : (
-                  <p className={s.empty}>The table is clear. Everything has a place.</p>
-                )}
-              </div>
-            </>
+            <div className={`${s.list} ${s.tabletop}`} data-drop="table">
+              {table.length ? (
+                table.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    className={s.card}
+                    data-record-id={r.id}
+                    onClick={() => open(r)}
+                    style={{ '--r': `${tilt(r.id)}deg` } as React.CSSProperties}
+                  >
+                    <Cover record={r} className={s.art} />
+                    <div className={s.paper}>
+                      <div className={s.t}>{r.title}</div>
+                      <div className={s.a}>{r.artist}</div>
+                    </div>
+                  </button>
+                ))
+              ) : (
+                <p className={s.empty}>Nothing new. Everything has a place.</p>
+              )}
+            </div>
           ) : (
             <>
               <div className={s.tools}>
-                <p className={s.hint}>
-                  <b>Records pulled off the shelves to play next.</b> Left plays first; drag to reorder.
-                  {stack.length > 0 && (
-                    // #47: the app starts each next record itself, so it has to stay open.
-                    <span className={s.keepOpen}>
-                      Keep True Library open to play the whole stack. If the phone locks or the app closes, it
-                      stops after the current record.
-                    </span>
-                  )}
-                </p>
                 {stack.length > 0 && (
                   <>
                     <button
@@ -121,20 +104,20 @@ export function Dock() {
                       className="btn sm"
                       onClick={async () => {
                         const ids = await clearStack()
-                        toast('Stack cleared', () => restoreStack(ids))
+                        toast('Play next cleared', () => restoreStack(ids))
                       }}
                     >
                       Clear
                     </button>
                     <button type="button" className="btn sm dark" onClick={() => void playStack()}>
-                      <Icon name="playFill" size={14} /> Play the stack
+                      <Icon name="playFill" size={14} /> Play all
                     </button>
                   </>
                 )}
               </div>
               <div className={`${s.list} ${s.rack}`} data-drop="stack">
                 {stack.length ? (
-                  stack.map(({ item, r }, i) => (
+                  stack.map(({ item, r }, _i) => (
                     <button
                       key={item}
                       type="button"
@@ -142,14 +125,13 @@ export function Dock() {
                       data-record-id={r.id}
                       onClick={() => open(r)}
                     >
-                      <span className={s.num}>{i === 0 ? '1 · next' : i + 1}</span>
                       <Cover record={r} className={s.art} />
                       <div className={s.t}>{r.title}</div>
                       <div className={s.a}>{r.artist}</div>
                     </button>
                   ))
                 ) : (
-                  <p className={s.empty}>Nothing lined up. Add records with “+ Stack”.</p>
+                  <p className={s.empty}>Nothing lined up. Add records with “+ Play next”.</p>
                 )}
               </div>
             </>

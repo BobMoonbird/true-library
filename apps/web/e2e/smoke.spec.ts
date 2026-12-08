@@ -9,7 +9,7 @@ test('a fresh install opens an empty room under the /true-library/ base path', a
 test('the demo library fills the shelves and the table', async ({ page }) => {
   await page.goto('./?demo=reset#/room')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await expect(page.getByText(/24 records · 4 shelves · 4 on the table/)).toBeVisible()
+  await expect(page.getByText(/24 records · 4 shelves · 4 new in collection/)).toBeVisible()
   await expect(page.locator('[data-drop="shelf"]')).toHaveCount(4)
 })
 

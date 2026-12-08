@@ -9,13 +9,13 @@ const titlesOn = (page: Page, name: string) =>
   shelf(page, name)
     .locator('[data-drop="shelf"] > [data-record-id]')
     .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')?.replace(/ by .*/, '')))
-const counts = (page: Page) => page.getByText(/\d+ records · \d+ shelves · \d+ on the table/)
+const counts = (page: Page) => page.getByText(/\d+ records · \d+ shelves · \d+ new in collection/)
 const sheet = (page: Page) => page.getByRole('dialog')
 
 /** In the room the collapsed dock is hidden: the table object opens it. */
 async function openTable(page: Page) {
-  const tab = page.getByRole('tab', { name: /On the table/ })
-  if (!(await tab.isVisible())) await page.getByRole('button', { name: /^On the table, / }).click()
+  const tab = page.getByRole('tab', { name: /New in collection/ })
+  if (!(await tab.isVisible())) await page.getByRole('button', { name: /^New in collection, / }).click()
   else if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click()
   await expect(tab).toHaveAttribute('aria-selected', 'true')
 }
@@ -55,7 +55,7 @@ async function expectValid(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./?demo=reset#/room')
-  await expect(counts(page)).toHaveText(/24 records · 4 shelves · 4 on the table/)
+  await expect(counts(page)).toHaveText(/24 records · 4 shelves · 4 new in collection/)
 })
 
 test('shelve the whole table by sheet, then undo the last one', async ({ page }) => {
@@ -80,7 +80,7 @@ test('shelve the whole table by sheet, then undo the last one', async ({ page })
     await expect(page.getByRole('status').getByText(`${title} → Late Night, 1 of ${6 + i}`)).toBeVisible()
     await expectValid(page)
   }
-  await expect(counts(page)).toHaveText(/0 on the table/)
+  await expect(counts(page)).toHaveText(/0 new in collection/)
   expect((await titlesOn(page, 'Late Night')).slice(0, 4)).toEqual([
     'Abbey Road',
     'Discovery',
@@ -89,7 +89,7 @@ test('shelve the whole table by sheet, then undo the last one', async ({ page })
   ])
 
   await page.getByRole('status').getByRole('button', { name: 'Undo' }).last().click()
-  await expect(counts(page)).toHaveText(/1 on the table/)
+  await expect(counts(page)).toHaveText(/1 new in collection/)
   expect((await titlesOn(page, 'Late Night'))[0]).toBe('Discovery')
   await expectValid(page)
 })
@@ -100,7 +100,7 @@ test('the record sheet tells where a record lives and sends it back to the table
     'Late Night, 2 of 5 · next to Blue and Getz/Gilberto',
   )
   await sheet(page).getByRole('button', { name: 'Back to the table' }).click()
-  await expect(counts(page)).toHaveText(/5 on the table/)
+  await expect(counts(page)).toHaveText(/5 new in collection/)
   await expectValid(page)
 })
 
@@ -172,7 +172,7 @@ test('create, rename, lock, reorder and remove shelves', async ({ page }) => {
   await page.getByRole('button', { name: 'Loud', exact: true }).click()
   await sheet(page).getByRole('button', { name: 'Remove shelf' }).click()
   await sheet(page).getByRole('button', { name: 'Yes, remove Loud' }).click()
-  await expect(counts(page)).toHaveText(/24 records · 4 shelves · 9 on the table/)
+  await expect(counts(page)).toHaveText(/24 records · 4 shelves · 9 new in collection/)
   await expectValid(page)
 })
 

@@ -35,7 +35,7 @@ export function SavedTab({ source }: { source: FindSource | null | undefined }) 
       {source === null ? (
         <SignInCard
           title="Bring in your Spotify library"
-          text="Sign in with Spotify to see the albums and playlists you saved. You pick what goes on the table."
+          text="Sign in with Spotify to see the albums and playlists you saved. You pick what comes in."
         />
       ) : scanState.status === 'error' ? (
         <div className={s.card} role="alert">
@@ -158,7 +158,7 @@ function SavedList({
       const wasRemoved = selected.filter((id) => byId.get(id)?.status === 'removed')
       const n = await applyScan(db, scan, ctx, new Set(selected))
       setPicked(new Set())
-      toast(`${n} record${n === 1 ? ' is' : 's are'} on the table`, async () => {
+      toast(`${n} record${n === 1 ? ' is' : 's are'} in New in collection`, async () => {
         const undo = await writeContext(db)
         await takeBack(
           db,
@@ -246,7 +246,7 @@ function SavedList({
           disabled={!selected.length || busy}
           onClick={() => void bringIn()}
         >
-          Put {selected.length || ''} on the table
+          Add {selected.length || ''} to collection
         </button>
       </div>
     </>
