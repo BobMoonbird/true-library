@@ -309,3 +309,11 @@
 :global([data-record-names="off"]) .caption {
   display: none;
 }
+
+/* Style → Show record names off: no caption row under the covers, so the shelf is only as deep as
+   the sleeves and they stand right on the lip. The top padding stays for the hover lift. */
+:global([data-record-names="off"]) .cubby.covers {
+  min-height: 0;
+  align-items: flex-end;
+  padding-bottom: 0;
+}

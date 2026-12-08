@@ -320,7 +320,19 @@
 :global([data-record-names="off"]) .spine .a {
   display: none;
 }
-/* Keep the playing / Play next mark under the sleeve; drop the empty caption row. */
+/* Drop the empty caption row, so the sleeve stands right on the shelf. The playing / Play next
+   mark floats just above the sleeve instead (never on the art). */
+:global([data-record-names="off"]) .fc {
+  position: relative;
+}
+:global([data-record-names="off"]) .fc .t {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin: 0 0 4px;
+  padding: 0;
+  background: none;
+}
 :global([data-record-names="off"]) .fc .t:not(:has(.mark)) {
   display: none;
 }

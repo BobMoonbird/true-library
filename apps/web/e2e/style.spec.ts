@@ -164,6 +164,12 @@ test('record names can be hidden from the shelves and come back after a reload',
   await expect(name).toBeHidden()
   // The record keeps its name for screen readers.
   await expect(firstRecord).toHaveAttribute('aria-label', / by /)
+  // …and the sleeve stands right on the shelf, with no empty caption row under it.
+  const gap = await firstRecord.evaluate((el) => {
+    const cubby = el.closest('[data-shelf]') as HTMLElement
+    return cubby.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom
+  })
+  expect(gap).toBeLessThanOrEqual(2)
 
   await page.goto('./#/room')
   await expect(page.locator('html')).toHaveAttribute('data-record-names', 'off')
