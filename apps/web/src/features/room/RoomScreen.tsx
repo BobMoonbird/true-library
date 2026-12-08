@@ -88,7 +88,8 @@ export function RoomScreen() {
       <div className={s.head}>
         <div>
           <h1>{room?.name ?? 'Living room'}</h1>
-          <div className={s.sub}>
+          {/* The counts stay for screen readers only; the room speaks for itself (quieter header). */}
+          <div className="sr-only">
             {records.length} records · {shelves?.length ?? 0} shelves · {table.length} on the table
           </div>
         </div>

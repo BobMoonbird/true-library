@@ -14,6 +14,7 @@ export function StackObject({ records, onOpen }: { records: readonly LibraryReco
       className={s.obj}
       onClick={onOpen}
       data-drop="stack-end"
+      aria-label={`Stack, ${records.length} lined up to play next`}
       title="The Stack: records lined up to play next"
     >
       <div className={s.stack}>
@@ -38,8 +39,6 @@ export function StackObject({ records, onOpen }: { records: readonly LibraryReco
         )}
         <div className={s.rack} />
       </div>
-      <span className={s.tag}>Stack · {records.length}</span>
-      <span className={s.note}>plays next, in order</span>
     </button>
   )
 }
@@ -60,6 +59,7 @@ export function TableObject({ records, onOpen }: { records: readonly LibraryReco
       className={s.obj}
       onClick={onOpen}
       data-drop="table"
+      aria-label={`On the table, ${records.length} not shelved yet`}
       title="On the table: new arrivals waiting for a place"
     >
       <div className={s.table}>
@@ -86,8 +86,6 @@ export function TableObject({ records, onOpen }: { records: readonly LibraryReco
           )}
         </div>
       </div>
-      <span className={s.tag}>On the table · {records.length}</span>
-      <span className={s.note}>new, not shelved yet</span>
     </button>
   )
 }

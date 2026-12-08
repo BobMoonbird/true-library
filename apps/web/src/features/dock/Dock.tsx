@@ -1,3 +1,4 @@
+import { useRouterState } from '@tanstack/react-router'
 import type { LibraryRecord } from '@tl/core'
 import { useMemo } from 'react'
 import { groupByPlace, useLiveRecords, useStackItems } from '../../data/hooks'
@@ -30,9 +31,13 @@ export function Dock() {
     return r ? [{ item: i.id, r }] : []
   })
   const open = (r: LibraryRecord) => openSheet({ kind: 'record', recordId: r.id })
+  // In the room the Stack and table objects open the dock, so the collapsed bar stays out of sight
+  // (it still shows while dragging, as a drop target).
+  const path = useRouterState({ select: (r) => r.location.pathname })
+  const idle = !dock.open && path === '/room'
 
   return (
-    <section className={s.dock} aria-label="The table and the Stack">
+    <section className={s.dock} aria-label="The table and the Stack" data-idle={idle || undefined}>
       <div className={s.head} role="tablist">
         <button
           type="button"

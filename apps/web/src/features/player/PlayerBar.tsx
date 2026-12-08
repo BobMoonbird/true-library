@@ -53,8 +53,12 @@ export function PlayerBar() {
   const canPlay = !!(record || p.now || nextId)
   const ppLabel = p.sideBWait ? 'Flip to side B' : p.playing ? 'Pause' : 'Play'
 
+  // Nothing loaded on Spotify and no record: the player stays out of sight (it still shows while
+  // dragging, as a drop target).
+  const idle = !record && !p.now
+
   return (
-    <>
+    <div className={s.wrap} data-idle={idle || undefined}>
       <section className={s.pbar} data-drop="player" aria-label="Player">
         <Link to="/play" className={s.now}>
           {record ? <Cover record={record} className={s.cover} /> : <span className={s.disc} />}
@@ -134,6 +138,6 @@ export function PlayerBar() {
           <i style={{ width: `${pct}%` }} />
         </div>
       </section>
-    </>
+    </div>
   )
 }
