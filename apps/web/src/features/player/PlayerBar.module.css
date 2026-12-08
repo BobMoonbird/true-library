@@ -202,3 +202,14 @@
     animation: none;
   }
 }
+
+/* Nothing playing: no player bar, until a drag needs it as a drop target. */
+.wrap {
+  display: contents;
+}
+.wrap[data-idle] {
+  display: none;
+}
+:global(html[data-dragging]) .wrap[data-idle] {
+  display: contents;
+}

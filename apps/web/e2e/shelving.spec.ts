@@ -12,9 +12,12 @@ const titlesOn = (page: Page, name: string) =>
 const counts = (page: Page) => page.getByText(/\d+ records · \d+ shelves · \d+ on the table/)
 const sheet = (page: Page) => page.getByRole('dialog')
 
+/** In the room the collapsed dock is hidden: the table object opens it. */
 async function openTable(page: Page) {
   const tab = page.getByRole('tab', { name: /On the table/ })
-  if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click()
+  if (!(await tab.isVisible())) await page.getByRole('button', { name: /^On the table, / }).click()
+  else if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click()
+  await expect(tab).toHaveAttribute('aria-selected', 'true')
 }
 
 /** Validate the library's invariants straight from IndexedDB after an action. */

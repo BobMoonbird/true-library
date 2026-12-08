@@ -176,3 +176,11 @@
     padding: 4px 10px;
   }
 }
+
+/* Collapsed in the room: hidden until the Stack or the table is opened, or a drag starts. */
+.dock[data-idle] {
+  display: none;
+}
+:global(html[data-dragging]) .dock[data-idle] {
+  display: block;
+}
