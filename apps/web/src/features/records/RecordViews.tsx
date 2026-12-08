@@ -28,7 +28,7 @@ function Mark({ marks, className }: { marks: RecordMarks | undefined; className?
   if (marks?.playing)
     return <i className={cls(s.mark, s.playing, className)} role="img" aria-label="playing" />
   if (marks?.stacked)
-    return <i className={cls(s.mark, s.stacked, className)} role="img" aria-label="in the stack" />
+    return <i className={cls(s.mark, s.stacked, className)} role="img" aria-label="in Play next" />
   return null
 }
 

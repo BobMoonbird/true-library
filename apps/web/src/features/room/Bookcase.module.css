@@ -175,23 +175,6 @@
   flex: 1;
   padding-left: 6px;
 }
-.marks {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-}
-.marks i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-.count {
-  font-family: var(--tl-font-mono);
-  font-size: 10.5px;
-  color: rgba(255, 255, 255, 0.8);
-  white-space: nowrap;
-}
-:global([data-wood="ash"]) .count,
 :global([data-wood="ash"]) .caption {
   color: rgba(0, 0, 0, 0.6);
 }
@@ -254,7 +237,6 @@
 :global([data-wood="painted_metal"]) .bookcase {
   border-radius: 2px 2px 0 0;
 }
-:global([data-wood="plywood"]) .count,
 :global([data-wood="plywood"]) .caption {
   color: rgba(0, 0, 0, 0.6);
 }

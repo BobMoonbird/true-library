@@ -38,12 +38,12 @@ test('search Spotify: library hits link to their place, new ones go on the table
   await expect(inRainbows.getByRole('button', { name: 'Late Night' })).toBeVisible()
 
   const kidA = page.locator('[data-result="spotify:album:demoxkida"]')
-  await kidA.getByRole('button', { name: '+ Add to table' }).click()
-  await expect(page.getByText('Kid A is on the table')).toBeVisible()
-  await expect(kidA.getByRole('button', { name: 'On the table' })).toBeVisible()
+  await kidA.getByRole('button', { name: '+ Add to collection' }).click()
+  await expect(page.getByText('Kid A is in New in collection')).toBeVisible()
+  await expect(kidA.getByRole('button', { name: 'New in collection' })).toBeVisible()
 
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Room' }).click()
-  await counts(page, '25 records · 4 shelves · 5 on the table')
+  await counts(page, '25 records · 4 shelves · 5 new in collection')
 
   // Saved in (demo) Spotify too, so a resync keeps it. (No reload: the URL still has ?demo=reset.)
   await page.goto('./#/find?tab=saved')
@@ -52,36 +52,36 @@ test('search Spotify: library hits link to their place, new ones go on the table
 
 test('saved on Spotify: pick two, put them on the table', async ({ page }) => {
   await page.goto('./?demo=reset#/room')
-  await counts(page, '24 records · 4 shelves · 4 on the table')
+  await counts(page, '24 records · 4 shelves · 4 new in collection')
   await page.goto('./#/find?tab=saved')
   await expect(page.getByText('Saved on Spotify · 39 (15 not in your room)')).toBeVisible()
   await expect(page.locator('[data-saved="spotify:album:demo000"]')).toContainText('in library')
-  await expect(page.getByRole('button', { name: 'Put on the table' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Add to collection' })).toBeDisabled()
 
   await page.getByRole('checkbox', { name: 'Heaven or Las Vegas by Cocteau Twins' }).check()
   await page.getByRole('checkbox', { name: /Road trip ’24/ }).check()
   await expect(page.getByText('2 selected')).toBeVisible()
-  await page.getByRole('button', { name: 'Put 2 on the table' }).click()
+  await page.getByRole('button', { name: 'Add 2 to collection' }).click()
 
   await expect(page).toHaveURL(/#\/room/)
-  await expect(page.getByText('2 records are on the table')).toBeVisible()
-  await counts(page, '26 records · 4 shelves · 6 on the table')
+  await expect(page.getByText('2 records are in New in collection')).toBeVisible()
+  await counts(page, '26 records · 4 shelves · 6 new in collection')
 })
 
 test('saved on Spotify: select all, then undo', async ({ page }) => {
   await page.goto('./?demo=reset#/room')
-  await counts(page, '24 records · 4 shelves · 4 on the table')
+  await counts(page, '24 records · 4 shelves · 4 new in collection')
   await page.goto('./#/find?tab=saved')
   await page.getByRole('button', { name: 'Select all' }).click()
-  await page.getByRole('button', { name: 'Put 15 on the table' }).click()
-  await counts(page, '39 records · 4 shelves · 19 on the table')
+  await page.getByRole('button', { name: 'Add 15 to collection' }).click()
+  await counts(page, '39 records · 4 shelves · 19 new in collection')
   await page.getByRole('button', { name: 'Undo' }).click()
-  await counts(page, '24 records · 4 shelves · 4 on the table')
+  await counts(page, '24 records · 4 shelves · 4 new in collection')
 })
 
 test('removed records are listed under Saved on Spotify and can be restored', async ({ page }) => {
   await page.goto('./?demo=reset#/room')
-  await counts(page, '24 records · 4 shelves · 4 on the table')
+  await counts(page, '24 records · 4 shelves · 4 new in collection')
   await removeInDb(page, 'spotify:album:demo001')
   await page.goto('./#/find?tab=saved')
 
@@ -89,11 +89,11 @@ test('removed records are listed under Saved on Spotify and can be restored', as
   await expect(removed.getByText('Removed from your library · 1')).toBeVisible()
   await expect(page.locator('[data-saved="spotify:album:demo001"]')).toHaveCount(0)
   await removed.getByRole('button', { name: 'Restore' }).click()
-  await expect(page.getByText('Kind of Blue is back on the table')).toBeVisible()
+  await expect(page.getByText('Kind of Blue is back in New in collection')).toBeVisible()
   await expect(removed).toHaveCount(0)
 
   await page.goto('./#/room')
-  await counts(page, '24 records · 4 shelves · 5 on the table')
+  await counts(page, '24 records · 4 shelves · 5 new in collection')
 })
 
 test('signed out: Find asks to sign in with Spotify', async ({ page }) => {

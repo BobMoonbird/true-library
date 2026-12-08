@@ -5,7 +5,7 @@ import s from './Objects.module.css'
 import './rooms.css'
 import { pickWeather, type Weather, weatherOverride } from './weather'
 
-/** Sleeves leaning on a rack; the front one plays next. Opens the dock on the Stack tab. */
+/** Sleeves leaning on a rack; the front one plays next. Opens the dock on Play next. */
 export function StackObject({ records, onOpen }: { records: readonly LibraryRecord[]; onOpen: () => void }) {
   const show = records.slice(0, 4).reverse()
   return (
@@ -14,26 +14,23 @@ export function StackObject({ records, onOpen }: { records: readonly LibraryReco
       className={s.obj}
       onClick={onOpen}
       data-drop="stack-end"
-      aria-label={`Stack, ${records.length} lined up to play next`}
-      title="The Stack: records lined up to play next"
+      aria-label={`Play next, ${records.length} lined up`}
+      title="Play next: records lined up to play"
     >
       <div className={s.stack}>
         {records.length ? (
-          <>
-            {show.map((r, k) => {
-              const i = show.length - 1 - k
-              return (
-                <div
-                  key={r.id}
-                  className={s.sv}
-                  style={{ left: 8 + i * 16, transform: `rotate(${-3 - i * 6}deg)`, zIndex: 10 - i }}
-                >
-                  <Cover record={r} />
-                </div>
-              )
-            })}
-            <span className={s.first}>1 · next</span>
-          </>
+          show.map((r, k) => {
+            const i = show.length - 1 - k
+            return (
+              <div
+                key={r.id}
+                className={s.sv}
+                style={{ left: 8 + i * 16, transform: `rotate(${-3 - i * 6}deg)`, zIndex: 10 - i }}
+              >
+                <Cover record={r} />
+              </div>
+            )
+          })
         ) : (
           <span className={s.none}>nothing lined up</span>
         )}
@@ -51,7 +48,7 @@ const SPOTS = [
   [90, 24, -12],
 ] as const
 
-/** A small table with up to five new arrivals lying at angles. Opens the dock on the table tab. */
+/** A small table with up to five new arrivals lying at angles. Opens the dock on New in collection. */
 export function TableObject({ records, onOpen }: { records: readonly LibraryRecord[]; onOpen: () => void }) {
   return (
     <button
@@ -59,8 +56,8 @@ export function TableObject({ records, onOpen }: { records: readonly LibraryReco
       className={s.obj}
       onClick={onOpen}
       data-drop="table"
-      aria-label={`On the table, ${records.length} not shelved yet`}
-      title="On the table: new arrivals waiting for a place"
+      aria-label={`New in collection, ${records.length} not shelved yet`}
+      title="New in collection: new arrivals waiting for a place"
     >
       <div className={s.table}>
         <div className={s.tableLegs}>

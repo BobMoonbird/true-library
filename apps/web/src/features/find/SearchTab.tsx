@@ -100,7 +100,7 @@ function ResultCard({
             onClick={() => openSheet({ kind: 'record', recordId: record.id })}
           >
             <i data-table={record.shelf_id ? undefined : ''} />
-            {record.shelf_id ? (shelfName.get(record.shelf_id) ?? 'On a shelf') : 'On the table'}
+            {record.shelf_id ? (shelfName.get(record.shelf_id) ?? 'On a shelf') : 'New in collection'}
           </button>
         ) : (
           <button
@@ -116,7 +116,7 @@ function ResultCard({
               }
             }}
           >
-            {record ? 'Restore' : '+ Add to table'}
+            {record ? 'Restore' : '+ Add to collection'}
           </button>
         )}
       </div>
@@ -134,7 +134,9 @@ export async function addHit(hit: Hit, source: FindSource): Promise<void> {
   useUi.getState().openDock('table')
   if (how === 'already') return
   toast(
-    how === 'restored' ? `${record.title} is back on the table` : `${record.title} is on the table`,
+    how === 'restored'
+      ? `${record.title} is back in New in collection`
+      : `${record.title} is in New in collection`,
     async () => {
       const undo = await writeContext(db)
       if (how === 'restored') await removeFromLibrary(db, record.id, undo)

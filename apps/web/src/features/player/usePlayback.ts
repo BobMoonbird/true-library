@@ -204,7 +204,7 @@ async function loadTracks(record: LibraryRecord) {
 export async function playStack(): Promise<void> {
   const [first] = await stackRecordIds()
   if (!first) {
-    toast('The stack is empty')
+    toast('Play next is empty')
     return
   }
   await putOn(first)
@@ -217,7 +217,7 @@ export async function nextRecord(): Promise<void> {
     await putOn(first)
     return
   }
-  toast('The stack is empty')
+  toast('Play next is empty')
 }
 
 // ---------------------------------------------------------------------------------------------

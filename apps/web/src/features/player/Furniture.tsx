@@ -117,17 +117,13 @@ export function SleeveStand({
       disabled={!record}
       title="Now playing stand"
     >
-      {record ? (
-        <Cover record={record} className={s.sleeve} />
-      ) : (
-        <div className={s.sleeveEmpty}>the sleeve of what’s playing stands here</div>
-      )}
+      {record ? <Cover record={record} className={s.sleeve} /> : <div className={s.sleeveEmpty} />}
       <div className={s.ledge} />
       <div className={s.feet}>
         <i />
         <i />
       </div>
-      <div className={s.cap}>{record ? (playing ? 'now playing' : 'paused') : 'empty stand'}</div>
+      {record && <div className={s.cap}>{playing ? 'now playing' : 'paused'}</div>}
     </button>
   )
 }

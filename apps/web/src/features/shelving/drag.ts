@@ -159,7 +159,7 @@ export function installDrag(opts: DragOptions): () => void {
       else t.label = gapLabel(names, index, `on ${shelfId ? opts.shelfName(shelfId) : 'the shelf'}`)
     } else if (kind === 'player') t.label = 'play it now'
     else if (kind === 'table')
-      t.label = drag.source === 'stack' ? 'take it off the stack' : 'back on the table'
+      t.label = drag.source === 'stack' ? 'take it off Play next' : 'back to New in collection'
     else if (kind === 'stack-end') t.label = 'add to the end of the stack'
     return t
   }

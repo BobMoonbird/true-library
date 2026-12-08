@@ -65,7 +65,7 @@ export function RecordSheet({ recordId, onClose }: { recordId: string; onClose: 
         )}
         {inStack && (
           <>
-            <dt>Stack</dt>
+            <dt>Play next</dt>
             <dd>{stackIndex === 0 ? 'Number 1, plays next' : `Number ${stackIndex + 1}`}</dd>
           </>
         )}
@@ -79,11 +79,11 @@ export function RecordSheet({ recordId, onClose }: { recordId: string; onClose: 
             </button>
             {inStack ? (
               <button type="button" className="btn" onClick={() => void actions.takeOffStack(record.id)}>
-                Take off the stack
+                Take off Play next
               </button>
             ) : (
               <button type="button" className="btn" onClick={() => void actions.addToStack(record.id, null)}>
-                + Stack
+                + Play next
               </button>
             )}
           </>
@@ -112,7 +112,7 @@ export function RecordSheet({ recordId, onClose }: { recordId: string; onClose: 
             </p>
             <ul>
               {record.shelf_id && <li>The gap on {shelf?.name} closes.</li>}
-              {inStack && <li>It leaves the Stack.</li>}
+              {inStack && <li>It leaves Play next.</li>}
               <li>If it is playing, playback stops.</li>
               <li>It stays saved on Spotify. You can restore it from Find.</li>
             </ul>
