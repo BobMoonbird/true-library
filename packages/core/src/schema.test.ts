@@ -13,11 +13,18 @@ describe('schema v1', () => {
   })
 
   test('a room from before the Style shelf settings parses with defaults', () => {
-    const { layout: _l, shelf_frame: _f, shelf_edge: _e, ...old } = smallLibrary().rooms[0] as Room
+    const {
+      layout: _l,
+      shelf_frame: _f,
+      shelf_edge: _e,
+      show_record_names: _n,
+      ...old
+    } = smallLibrary().rooms[0] as Room
     expect(tableSchemas.room.parse(old)).toMatchObject({
       layout: 'covers',
       shelf_frame: 'cabinet',
       shelf_edge: 'standard',
+      show_record_names: true,
     })
     expect(tableSchemas.room.safeParse({ ...old, wood: 'bamboo' }).success).toBe(false)
   })

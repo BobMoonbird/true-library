@@ -312,3 +312,15 @@
     inset 0 0 0 1px rgba(255, 255, 255, 0.5),
     4px 0 10px -2px rgba(0, 0, 0, 0.55);
 }
+
+/* Style → Show record names off: records are artwork only. Names stay in aria-label. */
+:global([data-record-names="off"]) .fc .t > span,
+:global([data-record-names="off"]) .fc .a,
+:global([data-record-names="off"]) .spine .t,
+:global([data-record-names="off"]) .spine .a {
+  display: none;
+}
+/* Keep the playing / Play next mark under the sleeve; drop the empty caption row. */
+:global([data-record-names="off"]) .fc .t:not(:has(.mark)) {
+  display: none;
+}

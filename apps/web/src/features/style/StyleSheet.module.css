@@ -142,6 +142,9 @@
 .toggle[aria-checked="true"] .sw::after {
   left: 18px;
 }
+.seg + .toggle {
+  margin-top: 6px;
+}
 .hint {
   font-size: 13px;
   margin-top: 2px;

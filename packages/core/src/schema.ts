@@ -96,6 +96,8 @@ export const Room = z.object({
   /** Shelf builder (Style sheet). Older rows and exports have none: today's cabinet. */
   shelf_frame: ShelfFrame.default('cabinet'),
   shelf_edge: ShelfEdge.default('standard'),
+  /** Titles and artists under records on shelves and in the dock (Style sheet). Older rows: on. */
+  show_record_names: z.boolean().default(true),
   updated_at: Millis,
 })
 

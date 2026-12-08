@@ -16,6 +16,7 @@ export function room(over: Partial<Room> = {}): Room {
     layout: 'covers',
     shelf_frame: 'cabinet',
     shelf_edge: 'standard',
+    show_record_names: true,
     updated_at: T0,
     ...over,
   }

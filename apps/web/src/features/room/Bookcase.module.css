@@ -304,3 +304,8 @@
   --bracket-hi: #e6c27a;
   --bracket-lo: #7d5b24;
 }
+
+/* Style → Show record names off: no "Point at a record" caption on Flip bin lips. */
+:global([data-record-names="off"]) .caption {
+  display: none;
+}

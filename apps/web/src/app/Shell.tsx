@@ -37,7 +37,9 @@ export function Shell() {
     document.documentElement.dataset.wood = room?.wood ?? 'walnut'
     document.documentElement.dataset.shelfFrame = room?.shelf_frame ?? 'cabinet'
     document.documentElement.dataset.shelfEdge = room?.shelf_edge ?? 'standard'
-  }, [room?.format, room?.wood, room?.shelf_frame, room?.shelf_edge])
+    // Style → Show record names. Off: shelves and the dock hide titles; labels stay for screen readers.
+    document.documentElement.dataset.recordNames = room?.show_record_names === false ? 'off' : 'on'
+  }, [room?.format, room?.wood, room?.shelf_frame, room?.shelf_edge, room?.show_record_names])
 
   return (
     <div className={s.app}>
