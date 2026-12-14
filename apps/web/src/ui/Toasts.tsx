@@ -20,6 +20,18 @@ export function Toasts() {
               Undo
             </button>
           )}
+          {t.action && (
+            <button
+              type="button"
+              className={s.undo}
+              onClick={() => {
+                dismiss(t.id)
+                t.action?.run()
+              }}
+            >
+              {t.action.label}
+            </button>
+          )}
         </div>
       ))}
     </div>

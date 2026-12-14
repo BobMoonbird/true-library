@@ -81,7 +81,7 @@ export function PlayerBar() {
               type="button"
               className={s.pp}
               aria-label={ppLabel}
-              onClick={() => void togglePlay()}
+              onClick={() => void togglePlay(nextId)}
               disabled={!canPlay}
             >
               <Icon name={p.playing ? 'pause' : 'playFill'} size={20} />
@@ -126,10 +126,10 @@ export function PlayerBar() {
         </Link>
         {canPlay && (
           <>
-            <button type="button" aria-label={ppLabel} onClick={() => void togglePlay()}>
+            <button type="button" aria-label={ppLabel} onClick={() => void togglePlay(nextId)}>
               <Icon name={p.playing ? 'pause' : 'playFill'} size={20} />
             </button>
-            <button type="button" aria-label="Next record" onClick={() => void nextRecord()}>
+            <button type="button" aria-label="Next record" onClick={() => void nextRecord(nextId)}>
               <Icon name="next" size={18} />
             </button>
           </>

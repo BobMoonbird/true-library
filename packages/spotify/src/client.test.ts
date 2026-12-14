@@ -3,7 +3,7 @@ import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import { NoActiveDeviceError, SpotifyClient } from './client'
 import { SpotifyHttp } from './http'
-import { RemoteSpotifyPlayer, SdkPlayer } from './player'
+import { RemoteSpotifyPlayer } from './player'
 
 const API = 'https://api.spotify.com/v1'
 const server = setupServer()
@@ -214,8 +214,7 @@ describe('RemoteSpotifyPlayer', () => {
         })
       }),
     )
-    const p = new SdkPlayer(client(), { pollMs: 10_000 })
-    expect(p.kind).toBe('sdk')
+    const p = new RemoteSpotifyPlayer(client(), { pollMs: 10_000 })
     const value = await new Promise((resolve) => {
       const off = p.state$.subscribe((v) => {
         off()

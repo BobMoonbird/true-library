@@ -33,9 +33,11 @@ export interface PlayResult {
   skipped: string[]
 }
 
-/** One interface for both adapters (docs/04, "Player adapters"). */
+/**
+ * The now-playing remote (ADR-003). True Library has no audio: "Play" opens the record in Spotify,
+ * and this follows and steers whatever Spotify device is playing, through /me/player.
+ */
 export interface Player {
-  readonly kind: 'remote' | 'sdk'
   /** Play one album/playlist, or a Stack (several, in order) starting at item `startAt`. */
   play(items: readonly Playable[], startAt?: number): Promise<PlayResult>
   /** Play one album/playlist starting at a given track (tapping a track in the track list). */
@@ -76,7 +78,7 @@ export const DEFAULT_STACK_STRATEGY: StackStrategy = { maxUrisPerPlay: 100 }
 const idOf = (uri: string) => uri.split(':')[2] ?? ''
 
 /**
- * Remote control of the user's Spotify app through /me/player (the phone default).
+ * Remote control of the user's Spotify app through /me/player (phone and desktop alike).
  * One item plays by context_uri (keeps Spotify's album/playlist context). A Stack is flattened to
  * track URIs: albums via /albums/{id}/tracks, playlists via /playlists/{id}/items. Playlists the
  * user doesn't own can't be expanded since Feb 2026, so they are skipped in a multi-item Stack.
@@ -86,7 +88,6 @@ const idOf = (uri: string) => uri.split(':')[2] ?? ''
  * current track. The app therefore plays a Stack one record at a time (see apps/web player).
  */
 export class RemoteSpotifyPlayer implements Player {
-  readonly kind: 'remote' | 'sdk' = 'remote'
   readonly state$: Observable<NowPlaying | null>
 
   constructor(
@@ -172,15 +173,6 @@ export class RemoteSpotifyPlayer implements Player {
   previous(): Promise<void> {
     return this.onDevice((d) => this.client.previous(d))
   }
-}
-
-/**
- * Desktop turntable: Web Playback SDK in the tab. Stub until spike S2: it behaves exactly like the
- * remote player (silent fallback, as the plan requires when the SDK can't load). The real version
- * loads the SDK, gets its device id and targets every call at it.
- */
-export class SdkPlayer extends RemoteSpotifyPlayer {
-  override readonly kind: 'remote' | 'sdk' = 'sdk'
 }
 
 /** Polls while anyone is subscribed; stops when the last listener leaves. Errors emit null. */

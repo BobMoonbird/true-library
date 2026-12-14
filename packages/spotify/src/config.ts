@@ -9,14 +9,10 @@ export const SCOPES = [
   // mixtapes
   'playlist-read-private',
   'playlist-read-collaborative',
-  // remote-control player
+  // the now-playing remote: follow, pause, skip (no audio in True Library, ADR-003)
   'user-read-playback-state',
   'user-modify-playback-state',
   'user-read-currently-playing',
-  // Web Playback SDK
-  'streaming',
-  'user-read-email',
-  'user-read-private',
   // rules-only librarian, computed on device and never stored (policy III.13)
   'user-top-read',
   'user-read-recently-played',
@@ -25,3 +21,16 @@ export const SCOPES = [
 
 /** Refresh this long before the access token expires. */
 export const REFRESH_MARGIN_MS = 5 * 60 * 1000
+
+/**
+ * Where "Play" sends a record (ADR-003): the Spotify app by its own URI scheme, or the album or
+ * playlist page on open.spotify.com, which the desktop app also picks up.
+ */
+export function spotifyAppLink(uri: string): string {
+  return uri
+}
+
+export function spotifyWebUrl(uri: string): string {
+  const [, type, id] = uri.split(':')
+  return type && id ? `https://open.spotify.com/${type}/${id}` : 'https://open.spotify.com/'
+}

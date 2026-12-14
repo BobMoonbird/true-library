@@ -6,8 +6,6 @@ import {
   type Player,
   problemOf,
   RemoteSpotifyPlayer,
-  SdkPlayer,
-  SPOTIFY_APP_LINK,
   toNowPlaying,
 } from '@tl/spotify'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -18,20 +16,21 @@ import { db } from '../../data/db-instance'
 import { explainSpotify, logSpotify } from '../../session/problems'
 import { spotify } from '../../session/spotify'
 import { useSessionStore } from '../../session/useSession'
-import { useUi } from '../../state/ui'
-import { toast } from '../../ui/toast'
+import { toast, toastAction } from '../../ui/toast'
 import { stackRecordIds, takeOffStack } from '../play/stack'
 import { recordEnded, recordOf, shouldPauseForSideB, sideBStart, type Track } from './logic'
+import { openInSpotify } from './openInSpotify'
 
 /**
- * The turntable (build-plan step 9, UX spec §10). True Library has no audio of its own: it
- * remote-controls Spotify through one Player adapter and mirrors what Spotify reports here.
+ * The turntable (build-plan step 9, UX spec §10, ADR-003). True Library has no audio of its own.
+ * Playing a record opens it in Spotify (the app on a phone, open.spotify.com on desktop). Once
+ * Spotify plays, the turntable follows it through /me/player and works as a remote: pause, skip,
+ * tracks, side B pause, "Playing on".
  *
- * A Stack plays one record at a time: the first record starts by its own context (so Spotify keeps
- * the album or playlist intact, followed playlists included), it leaves the Stack, and when it ends
- * the next Stack record starts. Spotify's own queue is not used, because queued tracks cut in
- * after the current track instead of after the record. This needs the app open to move on to the
- * next record; spike S2 (ADR-003) decides whether long Stacks go to Spotify in one call instead.
+ * The Stack: its first record opens in Spotify and leaves the Stack. While True Library is open and
+ * following, the next Stack record starts on the same device (remote) when one ends. Spotify's own
+ * queue is not used, because queued tracks cut in after the current track instead of after the
+ * record.
  */
 export interface PlaybackState {
   /** The library record on the platter, or null (nothing, or something from outside the library). */
@@ -51,9 +50,6 @@ export interface PlaybackState {
   /** Device chosen in "Playing on"; undefined lets Spotify use the active one. */
   deviceId: string | null
   devices: Device[]
-  /** Record waiting for Spotify to wake up (the no-device sheet), and whether we're waiting now. */
-  pending: string | null
-  waking: boolean
   /** After a play command, ignore polls that still show the old context until this time. */
   expect: { uri: string; until: number } | null
 }
@@ -69,8 +65,6 @@ export const usePlayback = create<PlaybackState>(() => ({
   flippedFor: null,
   deviceId: null,
   devices: [],
-  pending: null,
-  waking: false,
   expect: null,
 }))
 
@@ -79,16 +73,14 @@ const get = usePlayback.getState
 
 let player: Player | null = null
 
-/** Desktop gets the Web Playback SDK adapter (a stub that falls back to remote until spike S2). */
+/** The remote, on phone and desktop alike (no Web Playback SDK, ADR-003). */
 export function getPlayer(): Player {
   if (!player) {
-    const opts = {
+    player = new RemoteSpotifyPlayer(spotify, {
       deviceId: () => get().deviceId ?? undefined,
       // The chosen device is gone (Spotify app restarted): follow whichever device is active.
       onDeviceLost: () => set({ deviceId: null }),
-    }
-    const desktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches
-    player = desktop ? new SdkPlayer(spotify, opts) : new RemoteSpotifyPlayer(spotify, opts)
+    })
   }
   return player
 }
@@ -130,35 +122,76 @@ async function settle(
       return true
     }
   }
-  if (problem !== 'no-device') toast(explainSpotify(e))
+  cantSteer(e)
   return false
 }
+
+/**
+ * A remote command didn't get through. Premium and allowlist problems are explained; anything
+ * else (no device, or a phone's Spotify app asleep in the background, as in the iPhone pause bug)
+ * offers to open Spotify, which wakes it, instead of asking to try again.
+ */
+function cantSteer(e: unknown) {
+  const problem = problemOf(e)
+  if (problem === 'premium' || problem === 'not-allowlisted') {
+    toast(explainSpotify(e))
+    return
+  }
+  const uri = get().now?.context_uri ?? get().recordId
+  toastAction(
+    problem === 'no-device' ? 'Spotify isn’t playing anywhere.' : 'Spotify didn’t answer.',
+    'Open Spotify',
+    () => void openInSpotify(uri),
+  )
+}
+
+const blocked = (recordId: string) =>
+  toastAction('The browser blocked the Spotify tab.', 'Open Spotify', () => void putOn(recordId))
 
 // ---------------------------------------------------------------------------------------------
 // Putting records on
 
 /**
- * Play a record now (UX spec §10: "Put it on", "Play now", a drop on the player). It leaves the
- * Stack if it was in it. Returns false if it didn't start; a missing device opens the
- * "Spotify isn't awake" sheet instead.
+ * Play a record now (UX spec §10: "Put it on", "Play now", a drop on the player): open it in
+ * Spotify (ADR-003), which plays it; the turntable follows once it does. It leaves the Stack.
+ * Works signed out too: Spotify does the playing. Call it straight from the click (no await
+ * before it), so the browser allows the Spotify tab. Returns false if the tab was blocked.
  */
-export async function putOn(recordId: string): Promise<boolean> {
-  if (!signedIn()) {
-    toast('Sign in with Spotify to play records')
-    return false
+export function putOn(recordId: string): Promise<boolean> {
+  if (!openInSpotify(recordId)) {
+    blocked(recordId)
+    return Promise.resolve(false)
   }
+  return handedOver(recordId)
+}
+
+async function handedOver(recordId: string): Promise<boolean> {
   const record = await db.records.get(recordId)
-  if (!record || record.status === 'removed') return false
+  if (!record) return false
+  await takeOffStack(record.id)
+  await markPlayed(record.id)
+  toast(`Opened in Spotify · ${record.title}`)
+  return true
+}
+
+/**
+ * Start a record on the device Spotify is already playing on (remote): the next Stack record
+ * when one ends. If that fails, offer to open it in Spotify instead.
+ */
+async function playOnDevice(record: LibraryRecord): Promise<boolean> {
   try {
     await getPlayer().play([{ uri: record.id }])
   } catch (e) {
-    if (e instanceof NoActiveDeviceError) {
-      logSpotify('play', e)
-      set({ pending: record.id, waking: false })
-      useUi.getState().openSheet({ kind: 'no-device' })
+    if (!(e instanceof NoActiveDeviceError)) {
+      if (await settle('play', e, (now) => now?.context_uri === record.id && !!now.is_playing)) {
+        await started(record)
+        return true
+      }
       return false
     }
-    if (!(await settle('play', e, (now) => now?.context_uri === record.id && now.is_playing))) return false
+    logSpotify('play', e)
+    toastAction(`Up next: ${record.title}`, 'Open Spotify', () => void putOn(record.id))
+    return false
   }
   await started(record)
   return true
@@ -200,46 +233,37 @@ async function loadTracks(record: LibraryRecord) {
     })
 }
 
-/** Start the Stack: its first record plays now, the rest follow one by one. */
-export async function playStack(): Promise<void> {
-  const [first] = await stackRecordIds()
-  if (!first) {
+/**
+ * Start the Stack ("Play all", the mini player's next record): its first record opens in Spotify,
+ * the rest follow one by one while True Library is open. Callers pass the first record's id,
+ * which they already show, so the Spotify tab opens within the click.
+ */
+export function playStack(firstId: string | null | undefined): Promise<boolean> {
+  if (!firstId) {
     toast('Play next is empty')
-    return
+    return Promise.resolve(false)
   }
-  await putOn(first)
+  return putOn(firstId)
 }
 
-/** Next record from the Stack (mini player, and when a record ends). */
-export async function nextRecord(): Promise<void> {
-  const [first] = await stackRecordIds()
-  if (first) {
-    await putOn(first)
-    return
-  }
-  toast('Play next is empty')
-}
+export const nextRecord = playStack
 
 // ---------------------------------------------------------------------------------------------
 // Transport
 
-export async function togglePlay(): Promise<void> {
+/** Play/pause. With nothing on Spotify yet, Play opens the last record (or `nextId`) there. */
+export async function togglePlay(nextId?: string | null): Promise<void> {
   const s = get()
   if (s.sideBWait) return flipToSideB()
-  if (!s.playing && !s.now && !s.recordId) return playStack()
+  if (!s.playing && !s.now) {
+    await playStack(s.recordId ?? nextId)
+    return
+  }
   const wasPlaying = s.playing
   set({ playing: !wasPlaying })
   try {
     await (wasPlaying ? getPlayer().pause() : getPlayer().resume())
   } catch (e) {
-    // Nothing to resume on any device: put the record on again (or ask to wake Spotify). Only in
-    // this case: any other failure must not restart the record from track 1 (#59).
-    if (e instanceof NoActiveDeviceError) {
-      logSpotify(wasPlaying ? 'pause' : 'resume', e)
-      set({ playing: wasPlaying })
-      if (!wasPlaying && s.recordId) await putOn(s.recordId)
-      return
-    }
     const ok = await settle(wasPlaying ? 'pause' : 'resume', e, (now) =>
       // Pausing when Spotify has nothing playing (or nothing at all) is a pause.
       wasPlaying ? !now?.is_playing : !!now?.is_playing,
@@ -297,7 +321,7 @@ export async function flipToSideB(): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Devices and the "Spotify isn't awake" sheet
+// Devices ("Playing on")
 
 export async function loadDevices(): Promise<Device[]> {
   if (!signedIn()) return []
@@ -313,43 +337,6 @@ export async function loadDevices(): Promise<Device[]> {
 export async function chooseDevice(deviceId: string): Promise<void> {
   set({ deviceId })
   await spotify.transfer(deviceId, get().playing).catch((e) => couldNotReach(e, 'transfer'))
-}
-
-/**
- * "Open Spotify and play": wake the app with the spotify: link, then look for a device every
- * 2 seconds for half a minute and play the pending record on the first one that shows up.
- */
-export async function wakeSpotifyAndPlay(opts: { tries?: number; everyMs?: number } = {}): Promise<boolean> {
-  const pending = get().pending
-  set({ waking: true })
-  try {
-    window.location.href = SPOTIFY_APP_LINK
-  } catch {
-    // Some browsers refuse unknown schemes; the user can open Spotify by hand.
-  }
-  const tries = opts.tries ?? 15
-  for (let i = 0; i < tries && get().waking; i++) {
-    await new Promise((r) => setTimeout(r, opts.everyMs ?? 2000))
-    const devices = await loadDevices()
-    const device = devices.find((d) => d.is_active) ?? devices.find((d) => !d.is_restricted)
-    if (device?.id) {
-      set({ deviceId: device.id, waking: false, pending: null })
-      useUi.getState().closeSheet()
-      toast(`Spotify is awake on ${device.name}`)
-      if (pending) await putOn(pending)
-      return true
-    }
-  }
-  if (get().waking) {
-    set({ waking: false })
-    toast('Spotify still isn’t awake. Open it, then try again.')
-  }
-  return false
-}
-
-export function notNow(): void {
-  set({ pending: null, waking: false })
-  useUi.getState().closeSheet()
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -371,7 +358,8 @@ async function onState(now: NowPlaying | null): Promise<void> {
   if (s.recordId && recordEnded(s.now, now, s.tracks)) {
     set({ now, receivedAt: Date.now(), playing: false })
     const [next] = await stackRecordIds()
-    if (next) await putOn(next)
+    const record = next ? await db.records.get(next) : undefined
+    if (record) await playOnDevice(record)
     return
   }
 

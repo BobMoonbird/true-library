@@ -11,7 +11,6 @@ export type SheetState =
   | { kind: 'shelf'; shelfId: string }
   | { kind: 'new-shelf' }
   | { kind: 'style' }
-  | { kind: 'no-device' }
 
 interface UiState {
   dock: { open: boolean; tab: DockTab }
