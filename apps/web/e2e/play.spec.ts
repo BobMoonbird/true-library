@@ -1,9 +1,10 @@
 import { expect, type Page, test } from '@playwright/test'
 
 /**
- * Stack + Play (build-plan step 9, UX spec §4 and §10) against a fake Spotify Web API.
- * The demo library supplies the records; the fake answers /me/player like the real one, so these
- * tests drive the real RemoteSpotifyPlayer. Spotify is polled every 5 s, hence the long waits.
+ * Stack + Play (build-plan step 9, UX spec §4 and §10, ADR-003) against a fake Spotify Web API.
+ * Play opens the record in Spotify (recorded, not followed: see `opened`); the test then plays it
+ * "in Spotify" by setting the fake's state. The fake answers /me/player like the real one, so the
+ * remote runs the real RemoteSpotifyPlayer. Spotify is polled every 5 s, hence the long waits.
  */
 
 const POLL = { timeout: 15_000 }
@@ -19,9 +20,10 @@ interface Fake {
   /**
    * How the fake misbehaves on player commands (#59, #45): `text-200` does the command but answers
    * 200 with a text body; `restricted-pause` answers 403 "Restriction violated" to pause after
-   * pausing anyway; `premium` refuses every command with 403 PREMIUM_REQUIRED.
+   * pausing anyway; `premium` refuses every command with 403 PREMIUM_REQUIRED; `unreachable`
+   * fails every command with 502 and does nothing (a phone's Spotify asleep in the background).
    */
-  quirk?: 'text-200' | 'restricted-pause' | 'premium'
+  quirk?: 'text-200' | 'restricted-pause' | 'premium' | 'unreachable'
 }
 
 async function fakeSpotify(page: Page, fake: Fake) {
@@ -102,6 +104,8 @@ async function fakeSpotify(page: Page, fake: Fake) {
       fake.quirk === 'text-200'
         ? route.fulfill({ status: 200, contentType: 'text/plain', body: 'OK' })
         : none()
+    if (fake.quirk === 'unreachable' && path.startsWith('/me/player/'))
+      return json({ error: { status: 502, message: 'Bad gateway' } }, 502)
     if (fake.quirk === 'premium' && path.startsWith('/me/player/'))
       return json(
         {
@@ -144,8 +148,53 @@ async function fakeSpotify(page: Page, fake: Fake) {
   })
 }
 
+/**
+ * Where Play sent records: the app announces each hand-over to Spotify. App links (phone) are
+ * caught before the browser follows them, and new tabs (desktop, or the phone's web fallback)
+ * are stubbed.
+ */
+async function watchHandOvers(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __opened: string[]; __tabs: string[][]; __appLinks: string[] }
+    w.__opened = []
+    w.__tabs = []
+    w.__appLinks = []
+    window.addEventListener('tl:open-spotify', (e) => w.__opened.push((e as CustomEvent<string>).detail))
+    document.addEventListener(
+      'click',
+      (e) => {
+        const a = (e.target as Element | null)?.closest?.('a')
+        if (a?.href.startsWith('spotify:')) {
+          e.preventDefault()
+          w.__appLinks.push(a.href)
+        }
+      },
+      true,
+    )
+    window.open = (url?: string | URL, target?: string) => {
+      w.__tabs.push([String(url), target ?? ''])
+      return {} as Window
+    }
+  })
+}
+
+const opened = (page: Page) => page.evaluate(() => (window as unknown as { __opened: string[] }).__opened)
+const tabs = (page: Page) => page.evaluate(() => (window as unknown as { __tabs: string[][] }).__tabs)
+const appLinks = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __appLinks: string[] }).__appLinks)
+
+/** The user pressed play in Spotify after True Library opened the record there. */
+function playsInSpotify(fake: Fake, uri: string) {
+  fake.awake = true
+  fake.context = uri
+  fake.track = 0
+  fake.progress = 0
+  fake.playing = true
+}
+
 /** Demo library + a signed-in session (tokens written where the app keeps them). */
 async function signedInDemo(page: Page, fake: Fake) {
+  await watchHandOvers(page)
   await fakeSpotify(page, fake)
   await page.goto('./?demo=reset#/room')
   await expect(page.getByText(/24 records/)).toBeVisible()
@@ -188,7 +237,7 @@ const newFake = (over: Partial<Fake> = {}): Fake => ({
 
 const player = (page: Page) => page.locator('section[data-drop="player"]:visible')
 
-test('a Stack plays in order: the first record starts and leaves the Stack, the next follows when it ends', async ({
+test('a Stack plays in order: the first record opens in Spotify and leaves the Stack, the next follows when it ends', async ({
   page,
 }) => {
   const fake = newFake()
@@ -207,15 +256,18 @@ test('a Stack plays in order: the first record starts and leaves the Stack, the 
   await expect(page.getByRole('tab', { name: /Play next/ })).toContainText('2')
   await page.getByRole('button', { name: 'Play all' }).click()
 
-  await expect.poll(() => fake.context).toBe('spotify:album:demo000')
-  await expect(player(page)).toContainText('Joni Mitchell')
+  // The first record opens in Spotify and leaves the Stack; nothing was played through the API.
+  await expect.poll(() => opened(page)).toEqual(['spotify:album:demo000'])
   await expect(page.getByRole('tab', { name: /Play next/ })).toContainText('1')
+  expect(fake.calls).not.toContain('PUT /me/player/play')
+  playsInSpotify(fake, 'spotify:album:demo000')
+  await expect(player(page)).toContainText('Joni Mitchell', POLL)
 
   // The now-playing panel lists the tracks, split into sides.
   const np = page.getByRole('region', { name: 'Now playing' })
   await expect(np.getByText('Side B')).toBeVisible()
 
-  // Spotify reaches the last track, then stops: the next Stack record goes on.
+  // Spotify reaches the last track, then stops: the next Stack record goes on, on the same device.
   fake.track = TRACKS - 1
   fake.progress = 170_000
   await expect(np.getByRole('button', { name: /Song 6/ })).toHaveClass(/on/, POLL)
@@ -226,11 +278,40 @@ test('a Stack plays in order: the first record starts and leaves the Stack, the 
   await expect(page.getByRole('tab', { name: /Play next/ })).toContainText('0')
 })
 
+/** "Put it on" for the first record, then Spotify plays it. */
+async function putOnBlue(page: Page, fake: Fake) {
+  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
+  await expect.poll(() => opened(page)).toContain('spotify:album:demo000')
+  playsInSpotify(fake, 'spotify:album:demo000')
+  await expect(player(page)).toContainText('Joni Mitchell', POLL)
+}
+
+test('Put it on opens the record in Spotify: the app on a phone, open.spotify.com on desktop', async ({
+  page,
+}) => {
+  const fake = newFake({ awake: false })
+  await signedInDemo(page, fake)
+  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
+  await expect.poll(() => opened(page)).toEqual(['spotify:album:demo000'])
+  const web = [['https://open.spotify.com/album/demo000', 'tl-spotify']]
+  if (test.info().project.name === 'desktop') {
+    // One reused tab, so record after record doesn't pile up tabs.
+    expect(await tabs(page)).toEqual(web)
+    expect(await appLinks(page)).toEqual([])
+  } else {
+    expect(await appLinks(page)).toEqual(['spotify:album:demo000'])
+    // The app didn't take over (there is none here), so the web page opens after 2 s.
+    await expect.poll(() => tabs(page)).toEqual(web)
+  }
+  // No sheet, no player call: Spotify does the playing.
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(fake.calls.filter((c) => c.startsWith('PUT /me/player'))).toEqual([])
+})
+
 test('side B pause: playback stops at the halfway track until you flip the record', async ({ page }) => {
   const fake = newFake()
   await signedInDemo(page, fake)
-  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
-  await expect(player(page)).toContainText('Joni Mitchell')
+  await putOnBlue(page, fake)
   const np = page.getByRole('region', { name: 'Now playing' })
   await expect(np.getByText('Side B')).toBeVisible()
 
@@ -242,26 +323,10 @@ test('side B pause: playback stops at the halfway track until you flip the recor
   await expect(np.getByText('Side A is over.')).toBeHidden()
 })
 
-test('when Spotify is asleep, the sheet wakes it and then plays the record', async ({ page }) => {
-  const fake = newFake({ awake: false })
-  await signedInDemo(page, fake)
-  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Spotify isn’t awake' })
-  await expect(sheet).toBeVisible()
-  await expect(sheet).toContainText('“Blue”')
-
-  fake.awake = true // the user opened Spotify
-  await sheet.getByRole('button', { name: 'Open Spotify and play' }).click()
-  await expect(sheet).toBeHidden(POLL)
-  await expect.poll(() => fake.context).toBe('spotify:album:demo000')
-  await expect(player(page)).toContainText('Joni Mitchell')
-})
-
 test('pause and play from the player', async ({ page }) => {
   const fake = newFake()
   await signedInDemo(page, fake)
-  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
-  await expect(player(page)).toContainText('Joni Mitchell')
+  await putOnBlue(page, fake)
   await player(page).getByRole('button', { name: 'Pause' }).click()
   await expect.poll(() => fake.playing).toBe(false)
   await player(page).getByRole('button', { name: 'Play' }).click()
@@ -275,8 +340,7 @@ test('#59: pause and play work quietly when Spotify answers 200 with a text body
 }) => {
   const fake = newFake()
   await signedInDemo(page, fake)
-  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
-  await expect(player(page)).toContainText('Joni Mitchell')
+  await putOnBlue(page, fake)
   fake.quirk = 'text-200'
   fake.track = 2
   fake.progress = 60_000
@@ -296,8 +360,7 @@ test('#59: pause and play work quietly when Spotify answers 200 with a text body
 test('#59: a pause Spotify refuses because it already paused shows no error', async ({ page }) => {
   const fake = newFake()
   await signedInDemo(page, fake)
-  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
-  await expect(player(page)).toContainText('Joni Mitchell')
+  await putOnBlue(page, fake)
   fake.quirk = 'restricted-pause'
   await player(page).getByRole('button', { name: 'Pause' }).click()
   await expect(player(page).getByRole('button', { name: 'Play' })).toBeVisible()
@@ -305,18 +368,36 @@ test('#59: a pause Spotify refuses because it already paused shows no error', as
   await expect(errorToast(page)).toHaveCount(0)
 })
 
-test('#45: without Premium, playing says playback needs Premium', async ({ page }) => {
-  const fake = newFake({ quirk: 'premium' })
+test('#45: without Premium, the remote says playback needs Premium', async ({ page }) => {
+  const fake = newFake()
   await signedInDemo(page, fake)
-  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
+  await putOnBlue(page, fake)
+  fake.quirk = 'premium'
+  await player(page).getByRole('button', { name: 'Pause' }).click()
   await expect(page.getByText('Playback needs Spotify Premium.')).toBeVisible()
-  expect(fake.context).toBeNull()
 })
 
-test('signed out, a record does not play and says why', async ({ page }) => {
+test('iPhone pause bug: a pause that can’t reach Spotify offers to open it, not “try again”', async ({
+  page,
+}) => {
+  const fake = newFake()
+  await signedInDemo(page, fake)
+  await putOnBlue(page, fake)
+  fake.quirk = 'unreachable'
+  await player(page).getByRole('button', { name: 'Pause' }).click()
+  await expect(page.getByText('Spotify didn’t answer.')).toBeVisible()
+  await expect(errorToast(page)).toHaveCount(0)
+  // The button stays as it was: Spotify is still playing.
+  await expect(player(page).getByRole('button', { name: 'Pause' })).toBeVisible()
+  await page.getByRole('button', { name: 'Open Spotify' }).click()
+  await expect.poll(() => opened(page)).toEqual(['spotify:album:demo000', 'spotify:album:demo000'])
+})
+
+test('signed out, Put it on still opens the record in Spotify', async ({ page }) => {
+  await watchHandOvers(page)
   await page.goto('./?demo=reset#/play')
   await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
-  await expect(page.getByText('Sign in with Spotify to play records')).toBeVisible()
+  await expect.poll(() => opened(page)).toEqual(['spotify:album:demo000'])
 })
 
 test('the record sheet plays a record and stacks it, with undo', async ({ page }) => {
@@ -335,7 +416,7 @@ test('the record sheet plays a record and stacks it, with undo', async ({ page }
   await expect(stackTab).toContainText('0')
 
   await sheet.getByRole('button', { name: 'Play now' }).click()
-  await expect.poll(() => fake.context).toBe('spotify:album:demo000')
+  await expect.poll(() => opened(page)).toEqual(['spotify:album:demo000'])
 })
 
 /** A followed playlist on the table (written straight to IndexedDB, then the page reloads). */
@@ -390,7 +471,8 @@ test('a followed playlist plays without a track list and shows the now-playing t
   await crateItem.click()
   await expect(crateItem).toHaveAttribute('aria-current', 'true')
   await flip.getByRole('button', { name: 'Put it on' }).click()
-  await expect.poll(() => fake.context).toBe(uri)
+  await expect.poll(() => opened(page)).toEqual([uri])
+  playsInSpotify(fake, uri)
 
   const np = page.getByRole('region', { name: 'Now playing' })
   await expect(np.getByText('Spotify doesn’t share this playlist’s tracks.')).toBeVisible()
@@ -401,22 +483,4 @@ test('a followed playlist plays without a track list and shows the now-playing t
   // It follows Spotify as the playlist moves on.
   fake.track = 2
   await expect(np.getByText(/Now playing: Song 3/)).toBeVisible(POLL)
-})
-
-test('the no-device sheet says how to wake Spotify on this kind of screen (#44)', async ({ page }) => {
-  const fake = newFake({ awake: false })
-  await signedInDemo(page, fake)
-  await page.getByRole('region', { name: 'Flip through' }).getByRole('button', { name: 'Put it on' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Spotify isn’t awake' })
-  await expect(sheet).toBeVisible()
-  const link = sheet.getByRole('link', { name: /open\.spotify\.com/ })
-  if (test.info().project.name === 'desktop') {
-    await expect(sheet).toContainText('open Spotify on any device')
-    await expect(sheet).toContainText('can’t play in this browser on its own yet')
-    await expect(link).toHaveAttribute('href', 'https://open.spotify.com/')
-    await expect(link).toHaveAttribute('target', '_blank')
-  } else {
-    await expect(sheet).toContainText('On a phone, open the Spotify app once.')
-    await expect(link).toHaveCount(0)
-  }
 })

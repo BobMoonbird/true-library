@@ -1,4 +1,3 @@
-import { NoDeviceSheet } from '../features/play/NoDeviceSheet'
 import { PlaceSheet } from '../features/shelving/PlaceSheet'
 import { RecordSheet } from '../features/shelving/RecordSheet'
 import { NewShelfSheet, ShelfSheet } from '../features/shelving/ShelfSheet'
@@ -7,8 +6,8 @@ import { type SheetState, useUi } from '../state/ui'
 
 /**
  * Renders the one open sheet. Each feature replaces its placeholder with the real sheet:
- * record / place / shelf / new-shelf → shelving (step 8), style → style (step 11),
- * no-device → play (step 9). Keep this file a thin switch so those don't collide.
+ * record / place / shelf / new-shelf → shelving (step 8), style → style (step 11).
+ * Keep this file a thin switch so those don't collide.
  */
 export function SheetHost() {
   const { sheet, closeSheet } = useUi()
@@ -28,7 +27,5 @@ function SheetFor({ sheet, onClose }: { sheet: SheetState; onClose: () => void }
       return <NewShelfSheet onClose={onClose} />
     case 'place':
       return <PlaceSheet key={sheet.recordId} recordId={sheet.recordId} onClose={onClose} />
-    case 'no-device':
-      return <NoDeviceSheet />
   }
 }

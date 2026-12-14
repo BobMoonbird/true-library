@@ -114,7 +114,7 @@ true-library/
 | `user-library-read`, `user-library-modify` | Import saved albums; save/un-save from True Library |
 | `playlist-read-private`, `playlist-read-collaborative` | Mixtapes |
 | `user-read-playback-state`, `user-modify-playback-state`, `user-read-currently-playing` | Remote-control player |
-| `streaming`, `user-read-email`, `user-read-private` | Web Playback SDK (desktop turntable) |
+| ~~`streaming`, `user-read-email`, `user-read-private`~~ | Dropped: no Web Playback SDK (ADR-003) |
 | `user-top-read`, `user-read-recently-played`, `user-follow-read` | Rules-only librarian (on device only) |
 
 **Import and resync:**
@@ -140,7 +140,7 @@ interface Player {
 | Adapter | Used on | How it plays a Stack | Fallback |
 | --- | --- | --- | --- |
 | `RemoteSpotifyPlayer` | Phone (default) | `PUT /me/player/play` with the Stack flattened to track URIs from cached tracklists; mixtapes you don't own play by `context_uri` | No active device → deep link `spotify:` to wake the app, then retry |
-| `SdkPlayer` | Desktop browser | Same call, targeted at the SDK's own device id | SDK fails to load → switch to `RemoteSpotifyPlayer` silently |
+| ~~`SdkPlayer`~~ (dropped, ADR-003: Play opens Spotify) | Desktop browser | Same call, targeted at the SDK's own device id | SDK fails to load → switch to `RemoteSpotifyPlayer` silently |
 
 Spike to verify in M0: the maximum number of track URIs one play call accepts, and whether a long Stack needs to be split into a play call plus queued items.
 

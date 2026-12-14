@@ -1,6 +1,6 @@
 # True Library — context for Claude Code
 
-True Library is a personal music library manager that puts Spotify albums "back on a shelf": one room, shelves with one place per album, a table for new arrivals, archive crates, a Stack/bag of albums to play, and a turntable that remote-controls Spotify. Owner: bobmoonbird (GitHub). One listener for now, up to 5 under Spotify Development Mode.
+True Library is a personal music library manager that puts Spotify albums "back on a shelf": one room, shelves with one place per album, a table for new arrivals, archive crates, a Stack/bag of albums to play, and a turntable that opens records in Spotify and remote-controls it. Owner: bobmoonbird (GitHub). One listener for now, up to 5 under Spotify Development Mode.
 
 ## Read first
 
@@ -19,7 +19,7 @@ True Library is a personal music library manager that puts Spotify albums "back 
 - **One album, one place.** `record.shelf_id` is a single nullable column (NULL = on the table). Stacks/bags only reference records.
 - **Local-first.** UI reads only from IndexedDB (Dexie). Spotify and the Worker write into it.
 - **Never touch artwork.** Spotify cover URLs render as-is: no crop, overlay, or controls on the art. Labels go on the shelf lip / sleeve edge.
-- **No audio engine.** Phone = `RemoteSpotifyPlayer` (Web API `/me/player`); desktop = `SdkPlayer` (Web Playback SDK) with silent fallback to remote. One `Player` interface.
+- **No audio engine, no starting playback ourselves.** Play opens the record in Spotify (app link on phones, open.spotify.com on desktop); the turntable follows and steers Spotify through `RemoteSpotifyPlayer` (`/me/player`). No Web Playback SDK. See `docs/adr/ADR-003-play-in-spotify-with-remote.md`.
 - **PKCE only, no client secret anywhere.** Worker authenticates by calling Spotify `GET /me` with the user's token.
 - **Never store listening signals** (top items, recently played) — compute on the fly (Spotify Developer Policy III.13).
 - **No Spotify data to any AI model** (III.14). The librarian model, when it exists, sees MusicBrainz records + the user's own words only.

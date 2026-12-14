@@ -18,7 +18,7 @@ Source of truth for decisions so far. Links point to the original claude.ai arti
 - Stickers (keywords) are post-MVP. MVP loop: import, shelve, bag, play.
 - Mixtapes (Spotify playlists) can be shelved like albums (one slot each) and also go in bags.
 - Format setting next to the room: vinyl (MVP), CD and cassette (later) change shelf and player visuals only.
-- Playback: no own audio engine. Phone = remote-control the Spotify app via Web API /me/player; desktop = Web Playback SDK in the tab. Both behind one Player adapter.
+- Playback: no own audio engine. Play opens the record in Spotify (app link on phone, open.spotify.com on desktop); the turntable follows and remote-controls Spotify via Web API /me/player (ADR-003, 2026-12-14). No Web Playback SDK.
 - Stack: React + Vite PWA on Cloudflare Pages, one Worker + D1 for sync, IndexedDB cache. Auth = Sign in with Spotify (PKCE), Spotify user ID as account key.
 - Constraint: Spotify Development Mode (Feb 2026 rules) = owner needs Premium, max 5 users, personal non-commercial use. Branding rules: never crop or overlay album artwork, so labels sit on the shelf lip.
 - Look: walnut/oak furniture, paper cards, needle-orange accent, Bricolage Grotesque + JetBrains Mono; wallpapers: living room, home office, kitchen, late night, beach house (+ custom photo later).

@@ -110,7 +110,11 @@ export function Dock() {
                     >
                       Clear
                     </button>
-                    <button type="button" className="btn sm dark" onClick={() => void playStack()}>
+                    <button
+                      type="button"
+                      className="btn sm dark"
+                      onClick={() => void playStack(stack[0]?.r.id)}
+                    >
                       <Icon name="playFill" size={14} /> Play all
                     </button>
                   </>

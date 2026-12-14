@@ -31,7 +31,10 @@ describe('PKCE', () => {
     expect(url.searchParams.get('code_challenge')).toBe(await challengeFor(pending?.verifier ?? ''))
     expect(url.searchParams.get('state')).toBe(pending?.state)
     expect(url.searchParams.get('scope')).toContain('user-library-read')
-    expect(url.searchParams.get('scope')).toContain('streaming')
+    expect(url.searchParams.get('scope')).toContain('user-modify-playback-state')
+    // No Web Playback SDK (ADR-003): the scopes only it needed are gone.
+    expect(url.searchParams.get('scope')).not.toContain('streaming')
+    expect(url.searchParams.get('scope')).not.toContain('user-read-email')
   })
 })
 
